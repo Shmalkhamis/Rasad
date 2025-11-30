@@ -96,6 +96,8 @@ class LoginAttempt(db.Model):
     - is_blocked: True if the user chose to block this login attempt
     - otp_code: The generated OTP code for verification (stored for demo purposes)
     - otp_verified: True if the OTP was correctly entered
+    - risk_score: AI risk score (0-100)
+    - ai_recommendation: AI recommendation (ALLOW, REVIEW, BLOCK)
     """
     __tablename__ = 'login_attempts'
     
@@ -112,6 +114,8 @@ class LoginAttempt(db.Model):
     otp_code = db.Column(db.String(6), nullable=True)
     otp_verified = db.Column(db.Boolean, default=False)
     username_attempted = db.Column(db.String(80), nullable=True)
+    risk_score = db.Column(db.Integer, default=0)
+    ai_recommendation = db.Column(db.String(20), default='ALLOW')
 
 
 # ============================================================
@@ -200,6 +204,66 @@ def get_suspicious_reason_text(reason):
     return reasons.get(reason, 'We detected unusual activity.')
 
 
+def calculate_risk_score(is_new_device, is_new_location, multiple_failed_attempts):
+    """
+    AI RISK ENGINE - Calculate risk score based on suspicious behavior flags.
+    
+    Scoring logic:
+    - NEW_DEVICE: +40 points (moderate risk)
+    - NEW_LOCATION: +40 points (moderate risk)
+    - MULTIPLE_FAILED_ATTEMPTS: +20 points (concerning pattern)
+    
+    Returns a score from 0-100.
+    """
+    score = 0
+    if is_new_device:
+        score += 40
+    if is_new_location:
+        score += 40
+    if multiple_failed_attempts:
+        score += 20
+    return min(score, 100)
+
+
+def get_ai_recommendation(risk_score):
+    """
+    AI RECOMMENDATION ENGINE - Determine action based on risk score.
+    
+    - ALLOW: risk_score < 40 (low risk, allow login)
+    - REVIEW: 40 <= risk_score < 70 (medium risk, require verification)
+    - BLOCK: risk_score >= 70 (high risk, block and require verification)
+    """
+    if risk_score >= 70:
+        return 'BLOCK'
+    elif risk_score >= 40:
+        return 'REVIEW'
+    else:
+        return 'ALLOW'
+
+
+def get_ai_risk_description(risk_score, is_new_device, is_new_location, multiple_failed_attempts):
+    """
+    Generate a human-readable description of the AI risk assessment.
+    """
+    if multiple_failed_attempts:
+        if is_new_device and is_new_location:
+            return 'High risk: Many failed login attempts, plus login from new device and new location.'
+        elif is_new_device:
+            return 'High risk: Many failed login attempts, plus login from new device.'
+        elif is_new_location:
+            return 'High risk: Many failed login attempts, plus login from new location.'
+        else:
+            return 'High risk: Many failed login attempts on your account.'
+    elif is_new_device and is_new_location:
+        return 'High risk: Login from new device and new location.'
+    elif is_new_device:
+        return 'Medium risk: Login from new device.'
+    elif is_new_location:
+        return 'Medium risk: Login from new location.'
+    else:
+        return 'Unusual activity detected.'
+
+
 # ============================================================
 # ROUTES
 # ============================================================
@@ -250,7 +314,9 @@ def login():
             location=location,
             ip_address=ip_address,
             result='failed',
-            is_suspicious=False
+            is_suspicious=False,
+            risk_score=0,
+            ai_recommendation='ALLOW'
         )
         db.session.add(login_attempt)
         db.session.commit()
@@ -262,19 +328,28 @@ def login():
         return response
     
     suspicious_reasons = []
+    is_new_device = check_new_device(user, device_id)
+    is_new_location = check_new_location(user, location)
+    multiple_failed = check_multiple_failed_attempts(username)
     
-    if check_new_device(user, device_id):
+    if is_new_device:
         suspicious_reasons.append('NEW_DEVICE')
     
-    if check_new_location(user, location):
+    if is_new_location:
         suspicious_reasons.append('NEW_LOCATION')
     
-    if check_multiple_failed_attempts(username):
+    if multiple_failed:
         suspicious_reasons.append('MULTIPLE_FAILED_ATTEMPTS')
     
-    is_suspicious = len(suspicious_reasons) > 0
+    # AI RISK ENGINE: Calculate risk score and recommendation
+    risk_score = calculate_risk_score(is_new_device, is_new_location, multiple_failed)
+    ai_recommendation = get_ai_recommendation(risk_score)
     
-    if is_suspicious:
+    # Determine if verification is needed
+    is_suspicious = len(suspicious_reasons) > 0
+    needs_verification = is_suspicious or ai_recommendation in ['REVIEW', 'BLOCK']
+    
+    if needs_verification:
         otp_code = generate_otp()
         login_attempt = LoginAttempt(
             user_id=user.id,
@@ -283,9 +358,11 @@ def login():
             location=location,
             ip_address=ip_address,
             result='success_but_needs_verification',
-            is_suspicious=True,
-            suspicious_reason=suspicious_reasons[0],
-            otp_code=otp_code
+            is_suspicious=is_suspicious,
+            suspicious_reason=suspicious_reasons[0] if suspicious_reasons else None,
+            otp_code=otp_code,
+            risk_score=risk_score,
+            ai_recommendation=ai_recommendation
         )
         db.session.add(login_attempt)
         db.session.commit()
@@ -302,7 +379,9 @@ def login():
         location=location,
         ip_address=ip_address,
         result='success',
-        is_suspicious=False
+        is_suspicious=False,
+        risk_score=risk_score,
+        ai_recommendation=ai_recommendation
     )
     db.session.add(login_attempt)
     
@@ -326,7 +405,7 @@ def verify(login_attempt_id):
     VERIFICATION ROUTE
     
     Displayed when a login attempt is flagged as suspicious.
-    Shows the reason for the flag and asks "Is this you?"
+    Shows the reason for the flag, AI risk assessment, and asks "Is this you?"
     """
     login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
     
@@ -339,10 +418,23 @@ def verify(login_attempt_id):
     reason_text = get_suspicious_reason_text(login_attempt.suspicious_reason)
     user = User.query.get(login_attempt.user_id)
     
+    # Determine flags for risk description
+    is_new_device = login_attempt.suspicious_reason and 'NEW_DEVICE' in str(login_attempt.suspicious_reason)
+    is_new_location = login_attempt.suspicious_reason and 'NEW_LOCATION' in str(login_attempt.suspicious_reason)
+    multiple_failed = login_attempt.suspicious_reason and 'MULTIPLE_FAILED_ATTEMPTS' in str(login_attempt.suspicious_reason)
+    
+    risk_description = get_ai_risk_description(
+        login_attempt.risk_score,
+        is_new_device,
+        is_new_location,
+        multiple_failed
+    )
+    
     return render_template('verify.html', 
                          login_attempt=login_attempt,
                          reason_text=reason_text,
-                         phone=user.phone if user else 'Unknown')
+                         phone=user.phone if user else 'Unknown',
+                         risk_description=risk_description)
 
 
 @app.route('/verify_otp_start/<int:login_attempt_id>', methods=['POST'])
