@@ -1,42 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Threat Detection System</title>
+    <title>Absher Threat Monitor - Login</title>
     <style>
+        :root {
+            --absher-green: #0C9C57;
+            --absher-green-dark: #0A8A4C;
+            --absher-green-light: #E8F5EE;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
             min-height: 100vh;
+            direction: rtl;
+        }
+        .header {
+            background: var(--absher-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--absher-green);
+            font-size: 14px;
+        }
+        .lang-toggle {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .lang-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .main-content {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
         }
-        .container {
+        .login-card {
             background: white;
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
             width: 100%;
             max-width: 420px;
         }
-        h1 {
-            color: #1a1a2e;
-            margin-bottom: 10px;
-            font-size: 28px;
+        .card-header {
             text-align: center;
+            margin-bottom: 32px;
         }
-        .subtitle {
-            color: #666;
-            text-align: center;
-            margin-bottom: 30px;
+        .card-header h1 {
+            color: var(--text-dark);
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .card-header p {
+            color: var(--text-gray);
             font-size: 14px;
         }
         .form-group {
@@ -45,153 +101,186 @@
         label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
+            color: var(--text-dark);
             font-weight: 500;
             font-size: 14px;
+            text-align: right;
         }
         input[type="text"],
         input[type="password"] {
             width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             font-size: 16px;
-            transition: border-color 0.3s;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            text-align: right;
+            direction: ltr;
         }
         input[type="text"]:focus,
         input[type="password"]:focus {
             outline: none;
-            border-color: #4a90d9;
+            border-color: var(--absher-green);
+            box-shadow: 0 0 0 3px var(--absher-green-light);
         }
-        button {
+        .btn-primary {
             width: 100%;
             padding: 14px;
-            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            background: var(--absher-green);
             color: white;
             border: none;
             border-radius: 8px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background 0.2s;
+            margin-top: 8px;
         }
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        .btn-primary:hover {
+            background: var(--absher-green-dark);
         }
         .flash-messages {
             margin-bottom: 20px;
         }
         .flash {
-            padding: 12px 15px;
+            padding: 12px 16px;
             border-radius: 8px;
             margin-bottom: 10px;
             font-size: 14px;
+            text-align: right;
         }
         .flash.error {
-            background: #fee2e2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
+            background: #FEE2E2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
         }
         .flash.info {
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 1px solid #bae6fd;
+            background: var(--absher-green-light);
+            color: var(--absher-green);
+            border: 1px solid #A7F3D0;
         }
         .demo-info {
-            margin-top: 25px;
-            padding: 15px;
+            margin-top: 24px;
+            padding: 16px;
             background: #f8fafc;
             border-radius: 8px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border-color);
         }
         .demo-info h3 {
-            color: #475569;
+            color: var(--text-dark);
             font-size: 14px;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            font-weight: 600;
         }
         .demo-info p {
-            color: #64748b;
+            color: var(--text-gray);
             font-size: 13px;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
         .demo-info code {
             background: #e2e8f0;
             padding: 2px 6px;
             border-radius: 4px;
             font-family: monospace;
+            direction: ltr;
+            display: inline-block;
         }
         .security-note {
-            margin-top: 15px;
-            padding: 12px;
-            background: #ecfdf5;
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: var(--absher-green-light);
             border-radius: 8px;
-            border: 1px solid #a7f3d0;
+            border: 1px solid #A7F3D0;
         }
         .security-note p {
-            color: #047857;
+            color: var(--absher-green-dark);
             font-size: 12px;
             margin: 0;
-        }
-        .security-note strong {
-            display: block;
-            margin-bottom: 5px;
-            color: #065f46;
+            text-align: right;
         }
         .nav-link {
             display: block;
             text-align: center;
             margin-top: 20px;
-            color: #4a90d9;
+            color: var(--absher-green);
             text-decoration: none;
             font-size: 14px;
         }
         .nav-link:hover {
             text-decoration: underline;
         }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-gray);
+            font-size: 12px;
+        }
     </style>
+    <script>
+        function toggleLang() {
+            const html = document.documentElement;
+            if (html.dir === 'rtl') {
+                html.dir = 'ltr';
+                html.lang = 'en';
+            } else {
+                html.dir = 'rtl';
+                html.lang = 'ar';
+            }
+        }
+    </script>
 </head>
 <body>
-    <div class="container">
-        <h1>Secure Login</h1>
-        <p class="subtitle">Threat Detection System Demo</p>
-        
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-messages">
-                    {% for category, message in messages %}
-                        <div class="flash {{ category }}">{{ message }}</div>
-                    {% endfor %}
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">A</div>
+            <span>Absher Threat Monitor</span>
+        </div>
+        <button class="lang-toggle" onclick="toggleLang()">EN / ع</button>
+    </header>
+    
+    <main class="main-content">
+        <div class="login-card">
+            <div class="card-header">
+                <h1>تسجيل الدخول</h1>
+                <p>نظام كشف التهديدات والسلوك المشبوه</p>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" name="username" required placeholder="أدخل اسم المستخدم" autocomplete="username">
                 </div>
-            {% endif %}
-        {% endwith %}
-        
-        <form method="POST" action="{{ url_for('login') }}">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required placeholder="Enter your username" autocomplete="username">
+                
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" name="password" required placeholder="أدخل كلمة المرور" autocomplete="current-password">
+                </div>
+                
+                <button type="submit" class="btn-primary">دخول</button>
+            </form>
+            
+            <div class="demo-info">
+                <h3>بيانات الدخول التجريبية</h3>
+                <p><code>test_user</code> / <code>Password123</code></p>
+                <p><code>admin_user</code> / <code>Admin456</code></p>
             </div>
             
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+            <div class="security-note">
+                <p>يتم التحقق من هوية الجهاز والموقع تلقائياً لحماية حسابك</p>
             </div>
             
-            <button type="submit">Login</button>
-        </form>
-        
-        <div class="demo-info">
-            <h3>Demo Credentials</h3>
-            <p><code>test_user</code> / <code>Password123</code></p>
-            <p><code>admin_user</code> / <code>Admin456</code></p>
+            <a href="{{ url_for('dashboard_logs') }}" class="nav-link">عرض سجل محاولات الدخول</a>
         </div>
-        
-        <div class="security-note">
-            <p><strong>Automatic Security Detection</strong></p>
-            <p>Your device ID and location are automatically captured to detect suspicious login attempts.</p>
-        </div>
-        
-        <a href="{{ url_for('dashboard_logs') }}" class="nav-link">View Login Attempts Log</a>
-    </div>
+    </main>
 </body>
 </html>

@@ -1,29 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Successful - Threat Detection System</title>
+    <title>Absher Threat Monitor - تم تسجيل الدخول</title>
     <style>
+        :root {
+            --absher-green: #0C9C57;
+            --absher-green-dark: #0A8A4C;
+            --absher-green-light: #E8F5EE;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
             min-height: 100vh;
+            direction: rtl;
+        }
+        .header {
+            background: var(--absher-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--absher-green);
+            font-size: 14px;
+        }
+        .main-content {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
         }
-        .container {
+        .success-card {
             background: white;
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
             width: 100%;
             max-width: 420px;
             text-align: center;
@@ -31,27 +71,33 @@
         .success-icon {
             width: 100px;
             height: 100px;
-            background: #d1fae5;
+            background: var(--absher-green-light);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 0 auto 25px;
+            margin: 0 auto 24px;
             font-size: 50px;
+            color: var(--absher-green);
         }
         h1 {
-            color: #047857;
-            margin-bottom: 15px;
-            font-size: 28px;
+            color: var(--absher-green);
+            margin-bottom: 16px;
+            font-size: 24px;
         }
         .welcome-text {
-            color: #374151;
+            color: var(--text-dark);
             font-size: 18px;
-            margin-bottom: 30px;
+            margin-bottom: 8px;
         }
         .username {
-            color: #1e40af;
+            color: var(--absher-green);
             font-weight: 600;
+        }
+        .info-text {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
         }
         .action-links {
             display: flex;
@@ -65,19 +111,20 @@
             font-size: 16px;
             font-weight: 600;
             text-decoration: none;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background 0.2s;
+            text-align: center;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            background: var(--absher-green);
             color: white;
         }
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+            background: var(--absher-green-dark);
         }
         .btn-secondary {
             background: #f1f5f9;
-            color: #475569;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
         }
         .btn-secondary:hover {
             background: #e2e8f0;
@@ -85,16 +132,25 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="success-icon">&#10004;</div>
-        <h1>Login Successful!</h1>
-        <p class="welcome-text">Welcome, <span class="username">{{ username }}</span>!</p>
-        <p style="color: #6b7280; margin-bottom: 30px;">You are now logged in. No suspicious activity was detected.</p>
-        
-        <div class="action-links">
-            <a href="{{ url_for('dashboard_logs') }}" class="btn btn-primary">View Login Logs</a>
-            <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">A</div>
+            <span>Absher Threat Monitor</span>
         </div>
-    </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="success-card">
+            <div class="success-icon">&#10004;</div>
+            <h1>تم تسجيل الدخول بنجاح!</h1>
+            <p class="welcome-text">مرحباً، <span class="username">{{ username }}</span>!</p>
+            <p class="info-text">لم يتم اكتشاف أي نشاط مشبوه.</p>
+            
+            <div class="action-links">
+                <a href="{{ url_for('dashboard_logs') }}" class="btn btn-primary">عرض سجل الدخول</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">تسجيل الخروج</a>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

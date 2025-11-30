@@ -1,29 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Blocked - Threat Detection System</title>
+    <title>Absher Threat Monitor - تم حظر الدخول</title>
     <style>
+        :root {
+            --absher-green: #0C9C57;
+            --absher-green-dark: #0A8A4C;
+            --absher-green-light: #E8F5EE;
+            --danger-red: #DC2626;
+            --danger-bg: #FEE2E2;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
             min-height: 100vh;
+            direction: rtl;
+        }
+        .header {
+            background: var(--absher-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--absher-green);
+            font-size: 14px;
+        }
+        .main-content {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
         }
-        .container {
+        .blocked-card {
             background: white;
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
             width: 100%;
             max-width: 420px;
             text-align: center;
@@ -31,65 +73,74 @@
         .blocked-icon {
             width: 100px;
             height: 100px;
-            background: #fee2e2;
+            background: var(--danger-bg);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 0 auto 25px;
+            margin: 0 auto 24px;
             font-size: 50px;
         }
         h1 {
-            color: #dc2626;
-            margin-bottom: 15px;
-            font-size: 26px;
+            color: var(--danger-red);
+            margin-bottom: 16px;
+            font-size: 24px;
         }
         .message {
-            color: #374151;
+            color: var(--text-dark);
             font-size: 16px;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
             line-height: 1.6;
         }
         .warning-box {
-            background: #fef3c7;
-            border: 1px solid #fcd34d;
-            padding: 15px;
+            background: #FEF3C7;
+            border: 1px solid #FCD34D;
+            padding: 16px;
             border-radius: 8px;
-            margin-bottom: 30px;
+            margin-bottom: 32px;
+            text-align: right;
         }
         .warning-box p {
-            color: #92400e;
+            color: #92400E;
             font-size: 14px;
             margin: 0;
         }
-        .btn {
+        .btn-primary {
             display: inline-block;
-            padding: 14px 30px;
-            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            padding: 14px 32px;
+            background: var(--absher-green);
             color: white;
             border-radius: 8px;
             font-size: 16px;
             font-weight: 600;
             text-decoration: none;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background 0.2s;
         }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        .btn-primary:hover {
+            background: var(--absher-green-dark);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="blocked-icon">&#128683;</div>
-        <h1>Login Blocked</h1>
-        <p class="message">This login attempt has been blocked for security reasons.</p>
-        
-        <div class="warning-box">
-            <p><strong>Important:</strong> If this wasn't you attempting to log in, please change your password immediately to secure your account.</p>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">A</div>
+            <span>Absher Threat Monitor</span>
         </div>
-        
-        <a href="{{ url_for('login') }}" class="btn">Return to Login</a>
-    </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="blocked-card">
+            <div class="blocked-icon">&#128683;</div>
+            <h1>تم حظر محاولة الدخول</h1>
+            <p class="message">تم حظر محاولة الدخول هذه لأسباب أمنية.</p>
+            
+            <div class="warning-box">
+                <p><strong>مهم:</strong> إذا لم تكن أنت من حاول الدخول، يرجى تغيير كلمة المرور فوراً لحماية حسابك.</p>
+            </div>
+            
+            <a href="{{ url_for('login') }}" class="btn-primary">العودة لتسجيل الدخول</a>
+        </div>
+    </main>
 </body>
 </html>

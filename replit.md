@@ -90,7 +90,23 @@ Since location is based on IP address, this triggers when:
 - `result`, `is_suspicious`, `suspicious_reason`, `is_blocked`
 - `otp_code`, `otp_verified`, `username_attempted`
 
+## UI Design
+
+The interface follows the Absher government portal style:
+- **Primary Color**: Absher green (#0C9C57) on white background
+- **Layout**: Clean, centered cards with rounded corners and soft shadows
+- **Header**: Green header bar with "Absher Threat Monitor" branding
+- **RTL Support**: Arabic-first with right-to-left layout and language toggle (EN/ع)
+- **Typography**: System UI fonts with Arabic support
+- **Buttons**: Solid green with white text, hover states
+
 ## Recent Changes
+
+- 2025-11-30: Updated UI to Absher portal style
+  - Green (#0C9C57) primary color theme
+  - RTL Arabic layout with language toggle
+  - Clean government e-service portal design
+  - Arabic labels and messages throughout
 
 - 2025-11-30: Updated to automatic device/location detection
   - Device ID now auto-generated as UUID and stored in cookie

@@ -1,56 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Attempts Log - Threat Detection System</title>
+    <title>Absher Threat Monitor - سجل محاولات الدخول</title>
     <style>
+        :root {
+            --absher-green: #0C9C57;
+            --absher-green-dark: #0A8A4C;
+            --absher-green-light: #E8F5EE;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
             min-height: 100vh;
-            padding: 20px;
+            direction: rtl;
         }
-        .container {
+        .header {
+            background: var(--absher-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
             background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--absher-green);
+            font-size: 14px;
+        }
+        .header-nav {
+            display: flex;
+            gap: 12px;
+        }
+        .header-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.1);
+            transition: background 0.2s;
+        }
+        .header-nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .main-content {
+            padding: 24px;
             max-width: 1400px;
             margin: 0 auto;
         }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        h1 {
-            color: #1a1a2e;
+        .page-title {
+            color: var(--text-dark);
             font-size: 24px;
+            margin-bottom: 24px;
+            font-weight: 600;
         }
-        .nav-links {
-            display: flex;
-            gap: 15px;
-        }
-        .nav-links a {
-            color: #4a90d9;
-            text-decoration: none;
-            font-size: 14px;
-            padding: 8px 16px;
-            border-radius: 6px;
-            background: #f1f5f9;
-            transition: background 0.2s;
-        }
-        .nav-links a:hover {
-            background: #e2e8f0;
+        .logs-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
         }
         .table-container {
             overflow-x: auto;
@@ -61,13 +95,13 @@
             font-size: 13px;
         }
         th, td {
-            padding: 12px 10px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
         }
         th {
             background: #f8fafc;
-            color: #475569;
+            color: var(--text-gray);
             font-weight: 600;
             text-transform: uppercase;
             font-size: 11px;
@@ -75,6 +109,9 @@
         }
         tr:hover {
             background: #f8fafc;
+        }
+        tr:last-child td {
+            border-bottom: none;
         }
         .badge {
             display: inline-block;
@@ -84,37 +121,37 @@
             font-weight: 600;
         }
         .badge-success {
-            background: #d1fae5;
-            color: #047857;
+            background: var(--absher-green-light);
+            color: var(--absher-green);
         }
         .badge-failed {
-            background: #fee2e2;
-            color: #dc2626;
+            background: #FEE2E2;
+            color: #DC2626;
         }
         .badge-pending {
-            background: #fef3c7;
-            color: #b45309;
+            background: #FEF3C7;
+            color: #B45309;
         }
         .badge-blocked {
-            background: #fecaca;
-            color: #991b1b;
+            background: #FECACA;
+            color: #991B1B;
         }
         .badge-suspicious {
-            background: #fef3c7;
-            color: #92400e;
+            background: #FEF3C7;
+            color: #92400E;
         }
         .badge-verified {
-            background: #dbeafe;
-            color: #1e40af;
+            background: #DBEAFE;
+            color: #1E40AF;
         }
         .empty-state {
             text-align: center;
-            padding: 50px 20px;
-            color: #64748b;
+            padding: 60px 20px;
+            color: var(--text-gray);
         }
         .empty-state p {
             font-size: 16px;
-            margin-bottom: 15px;
+            margin-bottom: 8px;
         }
         .reason-code {
             font-family: monospace;
@@ -122,100 +159,117 @@
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 11px;
+            direction: ltr;
+            display: inline-block;
+        }
+        .device-id {
+            font-family: monospace;
+            font-size: 11px;
+            direction: ltr;
+            display: inline-block;
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Login Attempts Log</h1>
-            <div class="nav-links">
-                <a href="{{ url_for('login') }}">Login Page</a>
-                <a href="{{ url_for('dashboard_logs') }}">Refresh</a>
-            </div>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">A</div>
+            <span>Absher Threat Monitor</span>
         </div>
+        <nav class="header-nav">
+            <a href="{{ url_for('login') }}">صفحة الدخول</a>
+            <a href="{{ url_for('dashboard_logs') }}">تحديث</a>
+        </nav>
+    </header>
+    
+    <main class="main-content">
+        <h1 class="page-title">سجل محاولات الدخول</h1>
         
-        {% if login_attempts %}
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Timestamp</th>
-                        <th>Username</th>
-                        <th>Device ID</th>
-                        <th>Location</th>
-                        <th>IP Address</th>
-                        <th>Result</th>
-                        <th>Suspicious</th>
-                        <th>Reason</th>
-                        <th>OTP Verified</th>
-                        <th>Blocked</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for attempt in login_attempts %}
-                    <tr>
-                        <td>{{ attempt.id }}</td>
-                        <td>{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                        <td>{{ attempt.username_attempted or '-' }}</td>
-                        <td>{{ attempt.device_id or '-' }}</td>
-                        <td>{{ attempt.location or '-' }}</td>
-                        <td>{{ attempt.ip_address or '-' }}</td>
-                        <td>
-                            {% if attempt.result == 'success' %}
-                                <span class="badge badge-success">Success</span>
-                            {% elif attempt.result == 'failed' %}
-                                <span class="badge badge-failed">Failed</span>
-                            {% elif attempt.result == 'success_but_needs_verification' %}
-                                <span class="badge badge-pending">Needs Verification</span>
-                            {% elif attempt.result == 'blocked' %}
-                                <span class="badge badge-blocked">Blocked</span>
-                            {% else %}
-                                <span class="badge">{{ attempt.result }}</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if attempt.is_suspicious %}
-                                <span class="badge badge-suspicious">Yes</span>
-                            {% else %}
-                                <span style="color: #9ca3af;">No</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if attempt.suspicious_reason %}
-                                <span class="reason-code">{{ attempt.suspicious_reason }}</span>
-                            {% else %}
-                                <span style="color: #9ca3af;">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if attempt.otp_verified %}
-                                <span class="badge badge-verified">Verified</span>
-                            {% elif attempt.otp_code %}
-                                <span style="color: #9ca3af;">Pending</span>
-                            {% else %}
-                                <span style="color: #9ca3af;">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if attempt.is_blocked %}
-                                <span class="badge badge-blocked">Blocked</span>
-                            {% else %}
-                                <span style="color: #9ca3af;">No</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="logs-card">
+            {% if login_attempts %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الوقت</th>
+                            <th>اسم المستخدم</th>
+                            <th>معرف الجهاز</th>
+                            <th>الموقع</th>
+                            <th>النتيجة</th>
+                            <th>مشبوه</th>
+                            <th>السبب</th>
+                            <th>OTP</th>
+                            <th>محظور</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in login_attempts %}
+                        <tr>
+                            <td>{{ attempt.id }}</td>
+                            <td style="direction: ltr; text-align: right;">{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ attempt.username_attempted or '-' }}</td>
+                            <td><span class="device-id">{{ attempt.device_id[:12] if attempt.device_id else '-' }}...</span></td>
+                            <td style="direction: ltr; text-align: right;">{{ attempt.location or '-' }}</td>
+                            <td>
+                                {% if attempt.result == 'success' %}
+                                    <span class="badge badge-success">نجاح</span>
+                                {% elif attempt.result == 'failed' %}
+                                    <span class="badge badge-failed">فشل</span>
+                                {% elif attempt.result == 'success_but_needs_verification' %}
+                                    <span class="badge badge-pending">يحتاج تحقق</span>
+                                {% elif attempt.result == 'blocked' %}
+                                    <span class="badge badge-blocked">محظور</span>
+                                {% else %}
+                                    <span class="badge">{{ attempt.result }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.is_suspicious %}
+                                    <span class="badge badge-suspicious">نعم</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">لا</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.suspicious_reason %}
+                                    <span class="reason-code">{{ attempt.suspicious_reason }}</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.otp_verified %}
+                                    <span class="badge badge-verified">تم التحقق</span>
+                                {% elif attempt.otp_code %}
+                                    <span style="color: #9ca3af;">معلق</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.is_blocked %}
+                                    <span class="badge badge-blocked">محظور</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">لا</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>لا توجد محاولات دخول مسجلة بعد.</p>
+                <p>جرب تسجيل الدخول لرؤية المحاولات هنا.</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <p>No login attempts recorded yet.</p>
-            <p>Try logging in to see the attempts here.</p>
-        </div>
-        {% endif %}
-    </div>
+    </main>
 </body>
 </html>

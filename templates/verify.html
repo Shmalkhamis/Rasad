@@ -1,140 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Identity - Threat Detection System</title>
+    <title>Absher Threat Monitor - التحقق من الهوية</title>
     <style>
+        :root {
+            --absher-green: #0C9C57;
+            --absher-green-dark: #0A8A4C;
+            --absher-green-light: #E8F5EE;
+            --warning-orange: #F59E0B;
+            --warning-bg: #FEF3C7;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
             min-height: 100vh;
+            direction: rtl;
+        }
+        .header {
+            background: var(--absher-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--absher-green);
+            font-size: 14px;
+        }
+        .main-content {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
         }
-        .container {
+        .verify-card {
             background: white;
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             text-align: center;
         }
         .warning-icon {
             width: 80px;
             height: 80px;
-            background: #fef3c7;
+            background: var(--warning-bg);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 0 auto 25px;
+            margin: 0 auto 24px;
             font-size: 40px;
         }
         h1 {
-            color: #b45309;
-            margin-bottom: 15px;
-            font-size: 24px;
+            color: var(--warning-orange);
+            margin-bottom: 16px;
+            font-size: 22px;
         }
         .reason-text {
-            color: #374151;
+            color: var(--text-dark);
             font-size: 16px;
-            margin-bottom: 25px;
-            padding: 15px;
-            background: #fef3c7;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: var(--warning-bg);
             border-radius: 8px;
-            border: 1px solid #fcd34d;
+            border: 1px solid #FCD34D;
         }
         .question {
-            color: #1f2937;
+            color: var(--text-dark);
             font-size: 18px;
             font-weight: 600;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
         .details {
             background: #f8fafc;
-            padding: 15px;
+            padding: 16px;
             border-radius: 8px;
-            margin-bottom: 25px;
-            text-align: left;
+            margin-bottom: 24px;
+            text-align: right;
+            border: 1px solid var(--border-color);
         }
         .details p {
-            color: #64748b;
+            color: var(--text-gray);
             font-size: 14px;
             margin-bottom: 8px;
         }
         .details strong {
-            color: #334155;
+            color: var(--text-dark);
         }
         .button-group {
             display: flex;
-            gap: 15px;
+            gap: 16px;
             flex-wrap: wrap;
         }
         .btn {
             flex: 1;
-            min-width: 180px;
+            min-width: 160px;
             padding: 14px 20px;
             border: none;
             border-radius: 8px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background 0.2s;
         }
         .btn-confirm {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background: var(--absher-green);
             color: white;
         }
         .btn-confirm:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+            background: var(--absher-green-dark);
         }
         .btn-block {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            background: #DC2626;
             color: white;
         }
         .btn-block:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+            background: #B91C1C;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="warning-icon">&#9888;</div>
-        <h1>We Detected Unusual Activity</h1>
-        
-        <div class="reason-text">
-            {{ reason_text }}
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">A</div>
+            <span>Absher Threat Monitor</span>
         </div>
-        
-        <div class="details">
-            <p><strong>Device ID:</strong> {{ login_attempt.device_id }}</p>
-            <p><strong>Location:</strong> {{ login_attempt.location }}</p>
-            <p><strong>IP Address:</strong> {{ login_attempt.ip_address }}</p>
-            <p><strong>Time:</strong> {{ login_attempt.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</p>
-        </div>
-        
-        <p class="question">Is this you?</p>
-        
-        <div class="button-group">
-            <form action="{{ url_for('verify_otp_start', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 180px;">
-                <button type="submit" class="btn btn-confirm" style="width: 100%;">Yes, this is me</button>
-            </form>
+    </header>
+    
+    <main class="main-content">
+        <div class="verify-card">
+            <div class="warning-icon">&#9888;</div>
+            <h1>تم اكتشاف نشاط غير عادي</h1>
             
-            <form action="{{ url_for('block_login', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 180px;">
-                <button type="submit" class="btn btn-block" style="width: 100%;">No, block this login</button>
-            </form>
+            <div class="reason-text">
+                {{ reason_text }}
+            </div>
+            
+            <div class="details">
+                <p><strong>معرف الجهاز:</strong> {{ login_attempt.device_id[:16] }}...</p>
+                <p><strong>الموقع (IP):</strong> {{ login_attempt.location }}</p>
+                <p><strong>الوقت:</strong> {{ login_attempt.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </div>
+            
+            <p class="question">هل هذا أنت؟</p>
+            
+            <div class="button-group">
+                <form action="{{ url_for('verify_otp_start', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 160px;">
+                    <button type="submit" class="btn btn-confirm" style="width: 100%;">نعم، هذا أنا</button>
+                </form>
+                
+                <form action="{{ url_for('block_login', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 160px;">
+                    <button type="submit" class="btn btn-block" style="width: 100%;">لا، حظر هذا الدخول</button>
+                </form>
+            </div>
         </div>
-    </div>
+    </main>
 </body>
 </html>

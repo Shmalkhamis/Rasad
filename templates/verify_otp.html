@@ -1,29 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enter OTP - Threat Detection System</title>
+    <title>Absher Threat Monitor - التحقق برمز OTP</title>
     <style>
+        :root {
+            --absher-green: #0C9C57;
+            --absher-green-dark: #0A8A4C;
+            --absher-green-light: #E8F5EE;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
             min-height: 100vh;
+            direction: rtl;
+        }
+        .header {
+            background: var(--absher-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--absher-green);
+            font-size: 14px;
+        }
+        .main-content {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
         }
-        .container {
+        .otp-card {
             background: white;
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
             width: 100%;
             max-width: 420px;
             text-align: center;
@@ -31,42 +71,43 @@
         .phone-icon {
             width: 80px;
             height: 80px;
-            background: #dbeafe;
+            background: var(--absher-green-light);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 0 auto 25px;
+            margin: 0 auto 24px;
             font-size: 40px;
         }
         h1 {
-            color: #1e40af;
-            margin-bottom: 15px;
-            font-size: 24px;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+            font-size: 22px;
         }
         .info-text {
-            color: #374151;
-            font-size: 15px;
+            color: var(--text-gray);
+            font-size: 14px;
             margin-bottom: 20px;
         }
         .otp-display {
-            background: #ecfdf5;
-            border: 2px dashed #10b981;
+            background: var(--absher-green-light);
+            border: 2px dashed var(--absher-green);
             padding: 20px;
             border-radius: 8px;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
         .otp-display p {
-            color: #065f46;
+            color: var(--absher-green-dark);
             font-size: 14px;
             margin-bottom: 10px;
         }
         .otp-code {
             font-size: 32px;
             font-weight: 700;
-            color: #047857;
+            color: var(--absher-green);
             letter-spacing: 8px;
             font-family: monospace;
+            direction: ltr;
         }
         .form-group {
             margin-bottom: 20px;
@@ -74,102 +115,110 @@
         label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
+            color: var(--text-dark);
             font-weight: 500;
             font-size: 14px;
         }
         input[type="text"] {
             width: 100%;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
+            padding: 16px;
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             font-size: 24px;
             text-align: center;
             letter-spacing: 8px;
             font-family: monospace;
-            transition: border-color 0.3s;
+            direction: ltr;
         }
         input[type="text"]:focus {
             outline: none;
-            border-color: #4a90d9;
+            border-color: var(--absher-green);
+            box-shadow: 0 0 0 3px var(--absher-green-light);
         }
-        button {
+        .btn-primary {
             width: 100%;
             padding: 14px;
-            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            background: var(--absher-green);
             color: white;
             border: none;
             border-radius: 8px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background 0.2s;
         }
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        .btn-primary:hover {
+            background: var(--absher-green-dark);
         }
         .flash-messages {
             margin-bottom: 20px;
         }
         .flash {
-            padding: 12px 15px;
+            padding: 12px 16px;
             border-radius: 8px;
-            margin-bottom: 10px;
             font-size: 14px;
         }
         .flash.error {
-            background: #fee2e2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
+            background: #FEE2E2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
         }
         .back-link {
             display: block;
             margin-top: 20px;
-            color: #64748b;
+            color: var(--text-gray);
             text-decoration: none;
             font-size: 14px;
         }
         .back-link:hover {
-            color: #4a90d9;
+            color: var(--absher-green);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="phone-icon">&#128241;</div>
-        <h1>Verify Your Identity</h1>
-        
-        <p class="info-text">
-            An OTP has been sent to your phone {{ phone }}<br>
-            <small>(This is a simulation - the OTP is shown below)</small>
-        </p>
-        
-        <div class="otp-display">
-            <p>For demo purposes, your OTP is:</p>
-            <div class="otp-code">{{ login_attempt.otp_code }}</div>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">A</div>
+            <span>Absher Threat Monitor</span>
         </div>
-        
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-messages">
-                    {% for category, message in messages %}
-                        <div class="flash {{ category }}">{{ message }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-        
-        <form method="POST" action="{{ url_for('verify_otp_page', login_attempt_id=login_attempt.id) }}">
-            <div class="form-group">
-                <label for="otp">Enter OTP Code</label>
-                <input type="text" id="otp" name="otp" required maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+    </header>
+    
+    <main class="main-content">
+        <div class="otp-card">
+            <div class="phone-icon">&#128241;</div>
+            <h1>التحقق من هويتك</h1>
+            
+            <p class="info-text">
+                تم إرسال رمز التحقق إلى هاتفك {{ phone }}<br>
+                <small>(هذا عرض توضيحي - الرمز معروض أدناه)</small>
+            </p>
+            
+            <div class="otp-display">
+                <p>رمز التحقق الخاص بك:</p>
+                <div class="otp-code">{{ login_attempt.otp_code }}</div>
             </div>
             
-            <button type="submit">Verify OTP</button>
-        </form>
-        
-        <a href="{{ url_for('login') }}" class="back-link">Cancel and return to login</a>
-    </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" action="{{ url_for('verify_otp_page', login_attempt_id=login_attempt.id) }}">
+                <div class="form-group">
+                    <label for="otp">أدخل رمز التحقق</label>
+                    <input type="text" id="otp" name="otp" required maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+                </div>
+                
+                <button type="submit" class="btn-primary">تحقق</button>
+            </form>
+            
+            <a href="{{ url_for('login') }}" class="back-link">إلغاء والعودة لتسجيل الدخول</a>
+        </div>
+    </main>
 </body>
 </html>
