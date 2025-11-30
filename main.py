@@ -936,6 +936,11 @@ def init_db():
     The first successful login establishes the baseline.
     Subsequent logins from different devices/IPs will trigger suspicious behavior detection.
     """
+    demo_passwords = {
+        'test_user': 'Password123',
+        'admin_user': 'Admin456'
+    }
+    
     with app.app_context():
         db.create_all()
         
@@ -959,11 +964,26 @@ def init_db():
             db.session.add(user1)
             db.session.add(user2)
             db.session.commit()
+        
+        print("\n" + "=" * 40)
+        print("=== Rased Test Users Loaded ===")
+        print("=" * 40)
+        
+        users = User.query.all()
+        for user in users:
+            password = demo_passwords.get(user.username, '(unknown)')
+            device = user.last_device_id[:16] + '...' if user.last_device_id else 'None'
+            location = user.last_location if user.last_location else 'None'
             
-            print("Demo users created:")
-            print("  - Username: test_user, Password: Password123")
-            print("  - Username: admin_user, Password: Admin456")
-            print("  - Note: First login will establish device/location baseline")
+            print(f"\nUser: {user.username}")
+            print(f"  Password: {password}")
+            print(f"  Phone: {user.phone}")
+            print(f"  Last Device: {device}")
+            print(f"  Last Location: {location}")
+        
+        print("\n" + "=" * 40)
+        print("Note: First login establishes device/location baseline")
+        print("=" * 40 + "\n")
 
 
 # ============================================================
