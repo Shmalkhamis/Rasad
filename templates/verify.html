@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absher Threat Monitor - التحقق من الهوية</title>
+    <title>Rased - التحقق</title>
     <style>
         :root {
-            --absher-green: #0C9C57;
-            --absher-green-dark: #0A8A4C;
-            --absher-green-light: #E8F5EE;
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
             --warning-orange: #F59E0B;
             --warning-bg: #FEF3C7;
             --text-dark: #1a1a1a;
@@ -25,10 +24,10 @@
             font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
-            direction: rtl;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
         }
         .header {
-            background: var(--absher-green);
+            background: var(--rased-green);
             padding: 16px 24px;
             display: flex;
             align-items: center;
@@ -51,7 +50,7 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-size: 14px;
         }
         .main-content {
@@ -94,6 +93,7 @@
             background: var(--warning-bg);
             border-radius: 8px;
             border: 1px solid #FCD34D;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         .question {
             color: var(--text-dark);
@@ -106,7 +106,7 @@
             padding: 16px;
             border-radius: 8px;
             margin-bottom: 24px;
-            text-align: right;
+            text-align: {{ 'right' if is_rtl else 'left' }};
             border: 1px solid var(--border-color);
         }
         .details p {
@@ -134,11 +134,11 @@
             transition: background 0.2s;
         }
         .btn-confirm {
-            background: var(--absher-green);
+            background: var(--rased-green);
             color: white;
         }
         .btn-confirm:hover {
-            background: var(--absher-green-dark);
+            background: var(--rased-green-dark);
         }
         .btn-block {
             background: #DC2626;
@@ -152,35 +152,35 @@
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">A</div>
-            <span>Absher Threat Monitor</span>
+            <div class="header-logo">R</div>
+            <span>Rased</span>
         </div>
     </header>
     
     <main class="main-content">
         <div class="verify-card">
             <div class="warning-icon">&#9888;</div>
-            <h1>تم اكتشاف نشاط غير عادي</h1>
+            <h1>{% if is_rtl %}تم اكتشاف نشاط غير عادي{% else %}Unusual Activity Detected{% endif %}</h1>
             
             <div class="reason-text">
                 {{ reason_text }}
             </div>
             
             <div class="details">
-                <p><strong>معرف الجهاز:</strong> {{ login_attempt.device_id[:16] }}...</p>
-                <p><strong>الموقع (IP):</strong> {{ login_attempt.location }}</p>
-                <p><strong>الوقت:</strong> {{ login_attempt.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                <p><strong>{% if is_rtl %}معرف الجهاز:{% else %}Device ID:{% endif %}</strong> {{ login_attempt.device_id[:16] }}...</p>
+                <p><strong>{% if is_rtl %}الموقع (IP):{% else %}Location (IP):{% endif %}</strong> {{ login_attempt.location }}</p>
+                <p><strong>{% if is_rtl %}الوقت:{% else %}Time:{% endif %}</strong> {{ login_attempt.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</p>
             </div>
             
-            <p class="question">هل هذا أنت؟</p>
+            <p class="question">{% if is_rtl %}هل هذا أنت؟{% else %}Is this you?{% endif %}</p>
             
             <div class="button-group">
                 <form action="{{ url_for('verify_otp_start', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 160px;">
-                    <button type="submit" class="btn btn-confirm" style="width: 100%;">نعم، هذا أنا</button>
+                    <button type="submit" class="btn btn-confirm" style="width: 100%;">{% if is_rtl %}نعم، هذا أنا{% else %}Yes, this is me{% endif %}</button>
                 </form>
                 
                 <form action="{{ url_for('block_login', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 160px;">
-                    <button type="submit" class="btn btn-block" style="width: 100%;">لا، حظر هذا الدخول</button>
+                    <button type="submit" class="btn btn-block" style="width: 100%;">{% if is_rtl %}لا، حظر هذا الدخول{% else %}No, block this login{% endif %}</button>
                 </form>
             </div>
         </div>

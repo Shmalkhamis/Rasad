@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absher Threat Monitor - تم التحقق</title>
+    <title>Rased - تم التحقق</title>
     <style>
         :root {
-            --absher-green: #0C9C57;
-            --absher-green-dark: #0A8A4C;
-            --absher-green-light: #E8F5EE;
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
+            --rased-green-light: #E8F5EE;
             --text-dark: #1a1a1a;
             --text-gray: #666666;
             --border-color: #e0e0e0;
@@ -23,13 +23,11 @@
             font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
-            direction: rtl;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
         }
         .header {
-            background: var(--absher-green);
+            background: var(--rased-green);
             padding: 16px 24px;
-            display: flex;
-            align-items: center;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
         .header-title {
@@ -49,7 +47,7 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-size: 14px;
         }
         .main-content {
@@ -71,17 +69,17 @@
         .success-icon {
             width: 100px;
             height: 100px;
-            background: var(--absher-green-light);
+            background: var(--rased-green-light);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
             margin: 0 auto 24px;
             font-size: 50px;
-            color: var(--absher-green);
+            color: var(--rased-green);
         }
         h1 {
-            color: var(--absher-green);
+            color: var(--rased-green);
             margin-bottom: 16px;
             font-size: 22px;
         }
@@ -91,13 +89,13 @@
             margin-bottom: 16px;
         }
         .username {
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-weight: 600;
         }
         .verified-badge {
             display: inline-block;
-            background: var(--absher-green-light);
-            color: var(--absher-green);
+            background: var(--rased-green-light);
+            color: var(--rased-green);
             padding: 8px 16px;
             border-radius: 20px;
             font-size: 14px;
@@ -126,11 +124,11 @@
             text-align: center;
         }
         .btn-primary {
-            background: var(--absher-green);
+            background: var(--rased-green);
             color: white;
         }
         .btn-primary:hover {
-            background: var(--absher-green-dark);
+            background: var(--rased-green-dark);
         }
         .btn-secondary {
             background: #f1f5f9;
@@ -145,22 +143,22 @@
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">A</div>
-            <span>Absher Threat Monitor</span>
+            <div class="header-logo">R</div>
+            <span>Rased</span>
         </div>
     </header>
     
     <main class="main-content">
         <div class="success-card">
             <div class="success-icon">&#128274;</div>
-            <h1>تمت الموافقة على الدخول!</h1>
-            <p class="welcome-text">مرحباً، <span class="username">{{ username }}</span>!</p>
-            <div class="verified-badge">&#10004; تم التحقق من الهوية عبر OTP</div>
-            <p class="info-text">تم التحقق من هويتك بنجاح. تم حفظ الجهاز والموقع لعمليات الدخول المستقبلية.</p>
+            <h1>{% if is_rtl %}تمت الموافقة!{% else %}Login Approved!{% endif %}</h1>
+            <p class="welcome-text">{% if is_rtl %}مرحباً{% else %}Welcome{% endif %}, <span class="username">{{ username }}</span>!</p>
+            <div class="verified-badge">&#10004; {% if is_rtl %}تم التحقق عبر OTP{% else %}Identity Verified{% endif %}</div>
+            <p class="info-text">{% if is_rtl %}تم التحقق من هويتك بنجاح. تم حفظ بيانات جهازك والموقع.{% else %}Your device and location have been saved.{% endif %}</p>
             
             <div class="action-links">
-                <a href="{{ url_for('dashboard_logs') }}" class="btn btn-primary">عرض سجل الدخول</a>
-                <a href="{{ url_for('logout') }}" class="btn btn-secondary">تسجيل الخروج</a>
+                <a href="{{ url_for('dashboard_logs') }}" class="btn btn-primary">{% if is_rtl %}عرض السجل{% else %}View Logs{% endif %}</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">{% if is_rtl %}تسجيل الخروج{% else %}Logout{% endif %}</a>
             </div>
         </div>
     </main>

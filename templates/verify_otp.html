@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absher Threat Monitor - التحقق برمز OTP</title>
+    <title>Rased - التحقق OTP</title>
     <style>
         :root {
-            --absher-green: #0C9C57;
-            --absher-green-dark: #0A8A4C;
-            --absher-green-light: #E8F5EE;
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
+            --rased-green-light: #E8F5EE;
             --text-dark: #1a1a1a;
             --text-gray: #666666;
             --border-color: #e0e0e0;
@@ -23,10 +23,10 @@
             font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
-            direction: rtl;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
         }
         .header {
-            background: var(--absher-green);
+            background: var(--rased-green);
             padding: 16px 24px;
             display: flex;
             align-items: center;
@@ -49,7 +49,7 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-size: 14px;
         }
         .main-content {
@@ -71,7 +71,7 @@
         .phone-icon {
             width: 80px;
             height: 80px;
-            background: var(--absher-green-light);
+            background: var(--rased-green-light);
             border-radius: 50%;
             display: flex;
             justify-content: center;
@@ -90,21 +90,21 @@
             margin-bottom: 20px;
         }
         .otp-display {
-            background: var(--absher-green-light);
-            border: 2px dashed var(--absher-green);
+            background: var(--rased-green-light);
+            border: 2px dashed var(--rased-green);
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 24px;
         }
         .otp-display p {
-            color: var(--absher-green-dark);
+            color: var(--rased-green-dark);
             font-size: 14px;
             margin-bottom: 10px;
         }
         .otp-code {
             font-size: 32px;
             font-weight: 700;
-            color: var(--absher-green);
+            color: var(--rased-green);
             letter-spacing: 8px;
             font-family: monospace;
             direction: ltr;
@@ -132,13 +132,13 @@
         }
         input[type="text"]:focus {
             outline: none;
-            border-color: var(--absher-green);
-            box-shadow: 0 0 0 3px var(--absher-green-light);
+            border-color: var(--rased-green);
+            box-shadow: 0 0 0 3px var(--rased-green-light);
         }
         .btn-primary {
             width: 100%;
             padding: 14px;
-            background: var(--absher-green);
+            background: var(--rased-green);
             color: white;
             border: none;
             border-radius: 8px;
@@ -148,7 +148,7 @@
             transition: background 0.2s;
         }
         .btn-primary:hover {
-            background: var(--absher-green-dark);
+            background: var(--rased-green-dark);
         }
         .flash-messages {
             margin-bottom: 20px;
@@ -171,30 +171,30 @@
             font-size: 14px;
         }
         .back-link:hover {
-            color: var(--absher-green);
+            color: var(--rased-green);
         }
     </style>
 </head>
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">A</div>
-            <span>Absher Threat Monitor</span>
+            <div class="header-logo">R</div>
+            <span>Rased</span>
         </div>
     </header>
     
     <main class="main-content">
         <div class="otp-card">
             <div class="phone-icon">&#128241;</div>
-            <h1>التحقق من هويتك</h1>
+            <h1>{% if is_rtl %}التحقق من هويتك{% else %}Verify Your Identity{% endif %}</h1>
             
             <p class="info-text">
-                تم إرسال رمز التحقق إلى هاتفك {{ phone }}<br>
-                <small>(هذا عرض توضيحي - الرمز معروض أدناه)</small>
+                {% if is_rtl %}تم إرسال رمز التحقق إلى هاتفك{% else %}OTP sent to your phone{% endif %} {{ phone }}<br>
+                <small>{% if is_rtl %}(هذا عرض توضيحي - الرمز معروض أدناه){% else %}(Demo - OTP is shown below){% endif %}</small>
             </p>
             
             <div class="otp-display">
-                <p>رمز التحقق الخاص بك:</p>
+                <p>{% if is_rtl %}رمز التحقق:{% else %}Your OTP:{% endif %}</p>
                 <div class="otp-code">{{ login_attempt.otp_code }}</div>
             </div>
             
@@ -210,14 +210,14 @@
             
             <form method="POST" action="{{ url_for('verify_otp_page', login_attempt_id=login_attempt.id) }}">
                 <div class="form-group">
-                    <label for="otp">أدخل رمز التحقق</label>
+                    <label for="otp">{% if is_rtl %}أدخل رمز التحقق{% else %}Enter OTP Code{% endif %}</label>
                     <input type="text" id="otp" name="otp" required maxlength="6" pattern="[0-9]{6}" placeholder="000000">
                 </div>
                 
-                <button type="submit" class="btn-primary">تحقق</button>
+                <button type="submit" class="btn-primary">{% if is_rtl %}تحقق{% else %}Verify{% endif %}</button>
             </form>
             
-            <a href="{{ url_for('login') }}" class="back-link">إلغاء والعودة لتسجيل الدخول</a>
+            <a href="{{ url_for('login') }}" class="back-link">{% if is_rtl %}إلغاء والعودة{% else %}Cancel & Return{% endif %}</a>
         </div>
     </main>
 </body>

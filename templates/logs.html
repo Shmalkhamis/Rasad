@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absher Threat Monitor - سجل محاولات الدخول</title>
+    <title>Rased - سجل الدخول</title>
     <style>
         :root {
-            --absher-green: #0C9C57;
-            --absher-green-dark: #0A8A4C;
-            --absher-green-light: #E8F5EE;
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
+            --rased-green-light: #E8F5EE;
             --text-dark: #1a1a1a;
             --text-gray: #666666;
             --border-color: #e0e0e0;
@@ -23,10 +23,10 @@
             font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
-            direction: rtl;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
         }
         .header {
-            background: var(--absher-green);
+            background: var(--rased-green);
             padding: 16px 24px;
             display: flex;
             align-items: center;
@@ -50,7 +50,7 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-size: 14px;
         }
         .header-nav {
@@ -96,7 +96,7 @@
         }
         th, td {
             padding: 14px 12px;
-            text-align: right;
+            text-align: {{ 'right' if is_rtl else 'left' }};
             border-bottom: 1px solid var(--border-color);
         }
         th {
@@ -121,8 +121,8 @@
             font-weight: 600;
         }
         .badge-success {
-            background: var(--absher-green-light);
-            color: var(--absher-green);
+            background: var(--rased-green-light);
+            color: var(--rased-green);
         }
         .badge-failed {
             background: #FEE2E2;
@@ -177,17 +177,17 @@
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">A</div>
-            <span>Absher Threat Monitor</span>
+            <div class="header-logo">R</div>
+            <span>Rased</span>
         </div>
         <nav class="header-nav">
-            <a href="{{ url_for('login') }}">صفحة الدخول</a>
-            <a href="{{ url_for('dashboard_logs') }}">تحديث</a>
+            <a href="{{ url_for('login') }}">{% if is_rtl %}الدخول{% else %}Login{% endif %}</a>
+            <a href="{{ url_for('dashboard_logs') }}">{% if is_rtl %}تحديث{% else %}Refresh{% endif %}</a>
         </nav>
     </header>
     
     <main class="main-content">
-        <h1 class="page-title">سجل محاولات الدخول</h1>
+        <h1 class="page-title">{% if is_rtl %}سجل محاولات الدخول{% else %}Login Attempts Log{% endif %}</h1>
         
         <div class="logs-card">
             {% if login_attempts %}
@@ -196,43 +196,41 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>الوقت</th>
-                            <th>اسم المستخدم</th>
-                            <th>معرف الجهاز</th>
-                            <th>الموقع</th>
-                            <th>النتيجة</th>
-                            <th>مشبوه</th>
-                            <th>السبب</th>
+                            <th>{% if is_rtl %}الوقت{% else %}Time{% endif %}</th>
+                            <th>{% if is_rtl %}المستخدم{% else %}User{% endif %}</th>
+                            <th>{% if is_rtl %}الجهاز{% else %}Device{% endif %}</th>
+                            <th>{% if is_rtl %}الموقع{% else %}Location{% endif %}</th>
+                            <th>{% if is_rtl %}النتيجة{% else %}Result{% endif %}</th>
+                            <th>{% if is_rtl %}مشبوه{% else %}Suspicious{% endif %}</th>
+                            <th>{% if is_rtl %}السبب{% else %}Reason{% endif %}</th>
                             <th>OTP</th>
-                            <th>محظور</th>
+                            <th>{% if is_rtl %}محظور{% else %}Blocked{% endif %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for attempt in login_attempts %}
                         <tr>
                             <td>{{ attempt.id }}</td>
-                            <td style="direction: ltr; text-align: right;">{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td style="direction: ltr; text-align: {{ 'right' if is_rtl else 'left' }};">{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
                             <td>{{ attempt.username_attempted or '-' }}</td>
                             <td><span class="device-id">{{ attempt.device_id[:12] if attempt.device_id else '-' }}...</span></td>
-                            <td style="direction: ltr; text-align: right;">{{ attempt.location or '-' }}</td>
+                            <td style="direction: ltr; text-align: {{ 'right' if is_rtl else 'left' }};">{{ attempt.location or '-' }}</td>
                             <td>
                                 {% if attempt.result == 'success' %}
-                                    <span class="badge badge-success">نجاح</span>
+                                    <span class="badge badge-success">{% if is_rtl %}نجاح{% else %}Success{% endif %}</span>
                                 {% elif attempt.result == 'failed' %}
-                                    <span class="badge badge-failed">فشل</span>
+                                    <span class="badge badge-failed">{% if is_rtl %}فشل{% else %}Failed{% endif %}</span>
                                 {% elif attempt.result == 'success_but_needs_verification' %}
-                                    <span class="badge badge-pending">يحتاج تحقق</span>
+                                    <span class="badge badge-pending">{% if is_rtl %}تحقق{% else %}Verify{% endif %}</span>
                                 {% elif attempt.result == 'blocked' %}
-                                    <span class="badge badge-blocked">محظور</span>
-                                {% else %}
-                                    <span class="badge">{{ attempt.result }}</span>
+                                    <span class="badge badge-blocked">{% if is_rtl %}محظور{% else %}Blocked{% endif %}</span>
                                 {% endif %}
                             </td>
                             <td>
                                 {% if attempt.is_suspicious %}
-                                    <span class="badge badge-suspicious">نعم</span>
+                                    <span class="badge badge-suspicious">{% if is_rtl %}نعم{% else %}Yes{% endif %}</span>
                                 {% else %}
-                                    <span style="color: #9ca3af;">لا</span>
+                                    <span style="color: #9ca3af;">{% if is_rtl %}لا{% else %}No{% endif %}</span>
                                 {% endif %}
                             </td>
                             <td>
@@ -244,18 +242,16 @@
                             </td>
                             <td>
                                 {% if attempt.otp_verified %}
-                                    <span class="badge badge-verified">تم التحقق</span>
-                                {% elif attempt.otp_code %}
-                                    <span style="color: #9ca3af;">معلق</span>
+                                    <span class="badge badge-verified">✓</span>
                                 {% else %}
                                     <span style="color: #9ca3af;">-</span>
                                 {% endif %}
                             </td>
                             <td>
                                 {% if attempt.is_blocked %}
-                                    <span class="badge badge-blocked">محظور</span>
+                                    <span class="badge badge-blocked">✓</span>
                                 {% else %}
-                                    <span style="color: #9ca3af;">لا</span>
+                                    <span style="color: #9ca3af;">-</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -265,8 +261,8 @@
             </div>
             {% else %}
             <div class="empty-state">
-                <p>لا توجد محاولات دخول مسجلة بعد.</p>
-                <p>جرب تسجيل الدخول لرؤية المحاولات هنا.</p>
+                <p>{% if is_rtl %}لا توجد محاولات دخول مسجلة{% else %}No login attempts recorded{% endif %}</p>
+                <p>{% if is_rtl %}جرب تسجيل الدخول{% else %}Try logging in{% endif %}</p>
             </div>
             {% endif %}
         </div>

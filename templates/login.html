@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absher Threat Monitor - Login</title>
+    <title>Rased - رصد</title>
     <style>
         :root {
-            --absher-green: #0C9C57;
-            --absher-green-dark: #0A8A4C;
-            --absher-green-light: #E8F5EE;
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
+            --rased-green-light: #E8F5EE;
             --text-dark: #1a1a1a;
             --text-gray: #666666;
             --border-color: #e0e0e0;
@@ -23,10 +23,10 @@
             font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
-            direction: rtl;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
         }
         .header {
-            background: var(--absher-green);
+            background: var(--rased-green);
             padding: 16px 24px;
             display: flex;
             align-items: center;
@@ -50,7 +50,7 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-size: 14px;
         }
         .lang-toggle {
@@ -62,6 +62,7 @@
             cursor: pointer;
             font-size: 14px;
             transition: background 0.2s;
+            text-decoration: none;
         }
         .lang-toggle:hover {
             background: rgba(255,255,255,0.3);
@@ -104,7 +105,7 @@
             color: var(--text-dark);
             font-weight: 500;
             font-size: 14px;
-            text-align: right;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         input[type="text"],
         input[type="password"] {
@@ -114,19 +115,18 @@
             border-radius: 8px;
             font-size: 16px;
             transition: border-color 0.2s, box-shadow 0.2s;
-            text-align: right;
-            direction: ltr;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         input[type="text"]:focus,
         input[type="password"]:focus {
             outline: none;
-            border-color: var(--absher-green);
-            box-shadow: 0 0 0 3px var(--absher-green-light);
+            border-color: var(--rased-green);
+            box-shadow: 0 0 0 3px var(--rased-green-light);
         }
         .btn-primary {
             width: 100%;
             padding: 14px;
-            background: var(--absher-green);
+            background: var(--rased-green);
             color: white;
             border: none;
             border-radius: 8px;
@@ -137,7 +137,7 @@
             margin-top: 8px;
         }
         .btn-primary:hover {
-            background: var(--absher-green-dark);
+            background: var(--rased-green-dark);
         }
         .flash-messages {
             margin-bottom: 20px;
@@ -147,17 +147,12 @@
             border-radius: 8px;
             margin-bottom: 10px;
             font-size: 14px;
-            text-align: right;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         .flash.error {
             background: #FEE2E2;
             color: #DC2626;
             border: 1px solid #FECACA;
-        }
-        .flash.info {
-            background: var(--absher-green-light);
-            color: var(--absher-green);
-            border: 1px solid #A7F3D0;
         }
         .demo-info {
             margin-top: 24px;
@@ -182,67 +177,47 @@
             padding: 2px 6px;
             border-radius: 4px;
             font-family: monospace;
-            direction: ltr;
-            display: inline-block;
         }
         .security-note {
             margin-top: 16px;
             padding: 12px 16px;
-            background: var(--absher-green-light);
+            background: var(--rased-green-light);
             border-radius: 8px;
             border: 1px solid #A7F3D0;
         }
         .security-note p {
-            color: var(--absher-green-dark);
+            color: var(--rased-green-dark);
             font-size: 12px;
             margin: 0;
-            text-align: right;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         .nav-link {
             display: block;
             text-align: center;
             margin-top: 20px;
-            color: var(--absher-green);
+            color: var(--rased-green);
             text-decoration: none;
             font-size: 14px;
         }
         .nav-link:hover {
             text-decoration: underline;
         }
-        .footer {
-            text-align: center;
-            padding: 20px;
-            color: var(--text-gray);
-            font-size: 12px;
-        }
     </style>
-    <script>
-        function toggleLang() {
-            const html = document.documentElement;
-            if (html.dir === 'rtl') {
-                html.dir = 'ltr';
-                html.lang = 'en';
-            } else {
-                html.dir = 'rtl';
-                html.lang = 'ar';
-            }
-        }
-    </script>
 </head>
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">A</div>
-            <span>Absher Threat Monitor</span>
+            <div class="header-logo">R</div>
+            <span>Rased</span>
         </div>
-        <button class="lang-toggle" onclick="toggleLang()">EN / ع</button>
+        <a href="{{ url_for('toggle_language') }}" class="lang-toggle">{% if is_rtl %}EN{% else %}ع{% endif %}</a>
     </header>
     
     <main class="main-content">
         <div class="login-card">
             <div class="card-header">
-                <h1>تسجيل الدخول</h1>
-                <p>نظام كشف التهديدات والسلوك المشبوه</p>
+                <h1>{% if is_rtl %}تسجيل الدخول{% else %}Login{% endif %}</h1>
+                <p>{% if is_rtl %}نظام كشف التهديدات والسلوك المشبوه{% else %}Threat Detection System{% endif %}</p>
             </div>
             
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -257,29 +232,29 @@
             
             <form method="POST" action="{{ url_for('login') }}">
                 <div class="form-group">
-                    <label for="username">اسم المستخدم</label>
-                    <input type="text" id="username" name="username" required placeholder="أدخل اسم المستخدم" autocomplete="username">
+                    <label for="username">{% if is_rtl %}اسم المستخدم{% else %}Username{% endif %}</label>
+                    <input type="text" id="username" name="username" required placeholder="{% if is_rtl %}أدخل اسم المستخدم{% else %}Enter your username{% endif %}" autocomplete="username">
                 </div>
                 
                 <div class="form-group">
-                    <label for="password">كلمة المرور</label>
-                    <input type="password" id="password" name="password" required placeholder="أدخل كلمة المرور" autocomplete="current-password">
+                    <label for="password">{% if is_rtl %}كلمة المرور{% else %}Password{% endif %}</label>
+                    <input type="password" id="password" name="password" required placeholder="{% if is_rtl %}أدخل كلمة المرور{% else %}Enter your password{% endif %}" autocomplete="current-password">
                 </div>
                 
-                <button type="submit" class="btn-primary">دخول</button>
+                <button type="submit" class="btn-primary">{% if is_rtl %}دخول{% else %}Login{% endif %}</button>
             </form>
             
             <div class="demo-info">
-                <h3>بيانات الدخول التجريبية</h3>
+                <h3>{% if is_rtl %}بيانات الدخول التجريبية{% else %}Demo Credentials{% endif %}</h3>
                 <p><code>test_user</code> / <code>Password123</code></p>
                 <p><code>admin_user</code> / <code>Admin456</code></p>
             </div>
             
             <div class="security-note">
-                <p>يتم التحقق من هوية الجهاز والموقع تلقائياً لحماية حسابك</p>
+                <p>{% if is_rtl %}يتم التحقق من هوية الجهاز والموقع تلقائياً لحماية حسابك{% else %}Your device ID and location are automatically captured to detect suspicious login attempts.{% endif %}</p>
             </div>
             
-            <a href="{{ url_for('dashboard_logs') }}" class="nav-link">عرض سجل محاولات الدخول</a>
+            <a href="{{ url_for('dashboard_logs') }}" class="nav-link">{% if is_rtl %}عرض سجل محاولات الدخول{% else %}View Login Attempts Log{% endif %}</a>
         </div>
     </main>
 </body>

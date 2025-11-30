@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absher Threat Monitor - تم حظر الدخول</title>
+    <title>Rased - محظور</title>
     <style>
         :root {
-            --absher-green: #0C9C57;
-            --absher-green-dark: #0A8A4C;
-            --absher-green-light: #E8F5EE;
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
             --danger-red: #DC2626;
             --danger-bg: #FEE2E2;
             --text-dark: #1a1a1a;
@@ -25,13 +24,11 @@
             font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
-            direction: rtl;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
         }
         .header {
-            background: var(--absher-green);
+            background: var(--rased-green);
             padding: 16px 24px;
-            display: flex;
-            align-items: center;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
         .header-title {
@@ -51,7 +48,7 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: var(--absher-green);
+            color: var(--rased-green);
             font-size: 14px;
         }
         .main-content {
@@ -91,6 +88,7 @@
             font-size: 16px;
             margin-bottom: 24px;
             line-height: 1.6;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         .warning-box {
             background: #FEF3C7;
@@ -98,7 +96,7 @@
             padding: 16px;
             border-radius: 8px;
             margin-bottom: 32px;
-            text-align: right;
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         .warning-box p {
             color: #92400E;
@@ -108,7 +106,7 @@
         .btn-primary {
             display: inline-block;
             padding: 14px 32px;
-            background: var(--absher-green);
+            background: var(--rased-green);
             color: white;
             border-radius: 8px;
             font-size: 16px;
@@ -117,29 +115,29 @@
             transition: background 0.2s;
         }
         .btn-primary:hover {
-            background: var(--absher-green-dark);
+            background: var(--rased-green-dark);
         }
     </style>
 </head>
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">A</div>
-            <span>Absher Threat Monitor</span>
+            <div class="header-logo">R</div>
+            <span>Rased</span>
         </div>
     </header>
     
     <main class="main-content">
         <div class="blocked-card">
             <div class="blocked-icon">&#128683;</div>
-            <h1>تم حظر محاولة الدخول</h1>
-            <p class="message">تم حظر محاولة الدخول هذه لأسباب أمنية.</p>
+            <h1>{% if is_rtl %}تم الحظر{% else %}Login Blocked{% endif %}</h1>
+            <p class="message">{% if is_rtl %}تم حظر محاولة الدخول هذه لأسباب أمنية.{% else %}This login attempt has been blocked for security reasons.{% endif %}</p>
             
             <div class="warning-box">
-                <p><strong>مهم:</strong> إذا لم تكن أنت من حاول الدخول، يرجى تغيير كلمة المرور فوراً لحماية حسابك.</p>
+                <p><strong>{% if is_rtl %}مهم:{% else %}Important:{% endif %}</strong> {% if is_rtl %}إذا لم تكن أنت من حاول الدخول، يرجى تغيير كلمة المرور فوراً.{% else %}If this wasn't you, change your password immediately.{% endif %}</p>
             </div>
             
-            <a href="{{ url_for('login') }}" class="btn-primary">العودة لتسجيل الدخول</a>
+            <a href="{{ url_for('login') }}" class="btn-primary">{% if is_rtl %}العودة للدخول{% else %}Return to Login{% endif %}</a>
         </div>
     </main>
 </body>

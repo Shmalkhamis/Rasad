@@ -36,6 +36,23 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
+# ============================================================
+# LANGUAGE SUPPORT
+# ============================================================
+
+@app.context_processor
+def inject_lang():
+    lang = request.cookies.get('language', 'ar')
+    return {'lang': lang, 'is_rtl': lang == 'ar'}
+
+@app.route('/toggle_language')
+def toggle_language():
+    current_lang = request.cookies.get('language', 'ar')
+    new_lang = 'en' if current_lang == 'ar' else 'ar'
+    response = make_response(redirect(request.referrer or url_for('login')))
+    response.set_cookie('language', new_lang, max_age=365*24*60*60, httponly=True, samesite='Lax')
+    return response
+
 
 # ============================================================
 # DATABASE MODELS
