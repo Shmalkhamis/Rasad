@@ -71,7 +71,7 @@
         }
         .main-content {
             padding: 24px;
-            max-width: 1400px;
+            max-width: 1600px;
             margin: 0 auto;
         }
         .page-title {
@@ -95,7 +95,7 @@
             font-size: 13px;
         }
         th, td {
-            padding: 14px 12px;
+            padding: 14px 10px;
             text-align: {{ 'right' if is_rtl else 'left' }};
             border-bottom: 1px solid var(--border-color);
         }
@@ -106,6 +106,7 @@
             text-transform: uppercase;
             font-size: 11px;
             letter-spacing: 0.5px;
+            white-space: nowrap;
         }
         tr:hover {
             background: #f8fafc;
@@ -119,6 +120,7 @@
             border-radius: 12px;
             font-size: 11px;
             font-weight: 600;
+            white-space: nowrap;
         }
         .badge-success {
             background: var(--rased-green-light);
@@ -144,6 +146,18 @@
             background: #DBEAFE;
             color: #1E40AF;
         }
+        .badge-allow {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .badge-review {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .badge-block {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
         .empty-state {
             text-align: center;
             padding: 60px 20px;
@@ -167,11 +181,36 @@
             font-size: 11px;
             direction: ltr;
             display: inline-block;
-            max-width: 100px;
+            max-width: 80px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        .risk-score {
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .risk-score.low { color: #059669; }
+        .risk-score.medium { color: #D97706; }
+        .risk-score.high { color: #DC2626; }
+        .risk-bar {
+            width: 50px;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            display: inline-block;
+            margin-{{ 'right' if is_rtl else 'left' }}: 6px;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+        .risk-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+        .risk-bar-fill.low { background: #22c55e; }
+        .risk-bar-fill.medium { background: #f59e0b; }
+        .risk-bar-fill.high { background: #ef4444; }
     </style>
 </head>
 <body>
@@ -201,7 +240,8 @@
                             <th>{% if is_rtl %}الجهاز{% else %}Device{% endif %}</th>
                             <th>{% if is_rtl %}الموقع{% else %}Location{% endif %}</th>
                             <th>{% if is_rtl %}النتيجة{% else %}Result{% endif %}</th>
-                            <th>{% if is_rtl %}مشبوه{% else %}Suspicious{% endif %}</th>
+                            <th>{% if is_rtl %}درجة الخطورة{% else %}Risk Score{% endif %}</th>
+                            <th>{% if is_rtl %}توصية AI{% else %}AI Rec.{% endif %}</th>
                             <th>{% if is_rtl %}السبب{% else %}Reason{% endif %}</th>
                             <th>OTP</th>
                             <th>{% if is_rtl %}محظور{% else %}Blocked{% endif %}</th>
@@ -213,7 +253,7 @@
                             <td>{{ attempt.id }}</td>
                             <td style="direction: ltr; text-align: {{ 'right' if is_rtl else 'left' }};">{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
                             <td>{{ attempt.username_attempted or '-' }}</td>
-                            <td><span class="device-id">{{ attempt.device_id[:12] if attempt.device_id else '-' }}...</span></td>
+                            <td><span class="device-id">{{ attempt.device_id[:10] if attempt.device_id else '-' }}...</span></td>
                             <td style="direction: ltr; text-align: {{ 'right' if is_rtl else 'left' }};">{{ attempt.location or '-' }}</td>
                             <td>
                                 {% if attempt.result == 'success' %}
@@ -227,10 +267,21 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if attempt.is_suspicious %}
-                                    <span class="badge badge-suspicious">{% if is_rtl %}نعم{% else %}Yes{% endif %}</span>
+                                {% set score = attempt.risk_score or 0 %}
+                                {% set risk_class = 'high' if score >= 70 else ('medium' if score >= 40 else 'low') %}
+                                <span class="risk-score {{ risk_class }}">{{ score }}</span>
+                                <div class="risk-bar">
+                                    <div class="risk-bar-fill {{ risk_class }}" style="width: {{ score }}%;"></div>
+                                </div>
+                            </td>
+                            <td>
+                                {% set rec = attempt.ai_recommendation or 'ALLOW' %}
+                                {% if rec == 'BLOCK' %}
+                                    <span class="badge badge-block">{% if is_rtl %}حظر{% else %}BLOCK{% endif %}</span>
+                                {% elif rec == 'REVIEW' %}
+                                    <span class="badge badge-review">{% if is_rtl %}مراجعة{% else %}REVIEW{% endif %}</span>
                                 {% else %}
-                                    <span style="color: #9ca3af;">{% if is_rtl %}لا{% else %}No{% endif %}</span>
+                                    <span class="badge badge-allow">{% if is_rtl %}سماح{% else %}ALLOW{% endif %}</span>
                                 {% endif %}
                             </td>
                             <td>

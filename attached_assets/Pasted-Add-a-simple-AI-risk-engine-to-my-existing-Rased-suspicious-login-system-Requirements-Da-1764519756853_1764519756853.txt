@@ -1,0 +1,102 @@
+Add a simple “AI risk engine” to my existing رصد / Rased suspicious login system.
+
+Requirements:
+
+Database changes
+
+In the login_attempts table, add two new fields:
+
+risk_score (integer, 0–100)
+
+ai_recommendation (string: "ALLOW" or "BLOCK")
+
+Risk score logic (simulate AI model)
+Create a function, for example:
+
+def calculate_risk_score(is_new_device, is_new_location, multiple_failed_attempts):
+    score = 0
+    if is_new_device:
+        score += 40
+    if is_new_location:
+        score += 40
+    if multiple_failed_attempts:
+        score += 20
+    # Cap at 100
+    return min(score, 100)
+
+
+Call this function after you evaluate:
+
+is_new_device
+
+is_new_location
+
+multiple_failed_attempts
+
+Save the result in login_attempts.risk_score.
+
+AI recommendation logic
+After you compute risk_score, set ai_recommendation like this:
+
+if risk_score >= 70:
+    ai_recommendation = "BLOCK"
+elif risk_score >= 40:
+    ai_recommendation = "REVIEW"  # used when verification is required
+else:
+    ai_recommendation = "ALLOW"
+
+
+Store ai_recommendation in login_attempts.
+
+Use this value to influence the flow:
+
+If ai_recommendation is "ALLOW" and no suspicious flags → normal login success.
+
+If ai_recommendation is "REVIEW" or "BLOCK" or there are suspicious flags → go to the verification flow (Is this you? + OTP).
+
+Show AI info in the verification screen
+On the verification page (for suspicious logins):
+
+Display:
+
+Risk score: e.g. "AI Risk Score: 80 / 100"
+
+AI recommendation: e.g. "AI Recommendation: BLOCK" or "AI Recommendation: REVIEW"
+
+Also show a short description based on the reason and score, for example:
+
+If NEW_DEVICE and NEW_LOCATION: “High risk: login from new device and new location.”
+
+If only NEW_DEVICE: “Medium risk: login from new device.”
+
+If only NEW_LOCATION: “Medium risk: login from new location.”
+
+If multiple_failed_attempts: “High risk: many failed attempts before this login.”
+
+Show AI info in the logs dashboard
+On /dashboard/logs (or wherever login attempts are listed):
+
+Add two new columns:
+
+Risk Score
+
+AI Recommendation
+
+Show the risk_score and ai_recommendation values for each attempt.
+
+Optionally, style the rows:
+
+Green for ALLOW
+
+Yellow for REVIEW
+
+Red for BLOCK
+
+Text and branding
+
+Keep the system name as: رصد (Rased) everywhere.
+
+On the verification page, add a subtitle:
+“This decision is supported by رصد AI risk analysis.”
+
+Make sure all new logic fits into the existing Flask app structure and uses the same language toggle and design already implemented.

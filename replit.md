@@ -1,6 +1,6 @@
-# Threat / Suspicious Behavior Detection System
+# Rased رصد - Threat Detection System
 
-A demo web application simulating a government portal login system (like Absher) that detects suspicious login behaviors and requires additional verification.
+A demo web application simulating a government portal login system (like Absher) that detects suspicious login behaviors and requires additional verification using an AI-powered risk engine.
 
 ## Overview
 
@@ -25,6 +25,29 @@ The app runs on port 5000.
 | test_user | Password123 |
 | admin_user | Admin456 |
 
+## AI Risk Engine
+
+The system includes a simulated AI risk engine that calculates a risk score and provides recommendations:
+
+### Risk Score Calculation
+| Factor | Points |
+|--------|--------|
+| New Device | +40 |
+| New Location | +40 |
+| Multiple Failed Attempts | +20 |
+
+### AI Recommendations
+| Risk Score | Recommendation | Action |
+|------------|----------------|--------|
+| 0-39 | ALLOW | Normal login (green) |
+| 40-69 | REVIEW | Requires OTP verification (yellow) |
+| 70-100 | BLOCK | High risk, requires verification (red) |
+
+### UI Features
+- **Verification Page**: Displays AI risk score with progress bar, recommendation badge, and risk description
+- **Logs Dashboard**: Shows Risk Score column with color-coded bars and AI Recommendation badges
+- **Bilingual Support**: All AI-related text available in Arabic and English
+
 ## Automatic Security Detection
 
 The system automatically captures:
@@ -38,7 +61,7 @@ Users do NOT manually enter device or location information - it's all automatic.
 ### Test 1: New Device Detection
 1. Login with `test_user` / `Password123` (establishes baseline)
 2. Clear your browser cookies (simulates new device)
-3. Login again - system will detect NEW_DEVICE and require OTP
+3. Login again - system will detect NEW_DEVICE (risk score: 40) and require OTP
 
 ### Test 2: New Location Detection
 Since location is based on IP address, this triggers when:
@@ -49,19 +72,23 @@ Since location is based on IP address, this triggers when:
 1. Attempt login 3 times with wrong password
 2. On 4th attempt with correct credentials, system flags as suspicious
 
+### Test 4: High Risk (Multiple Factors)
+- New device + New location = Risk Score 80 (BLOCK recommendation)
+- New device + Multiple failed = Risk Score 60 (REVIEW recommendation)
+
 ## Project Structure
 
 ```
 .
-├── main.py                 # Main Flask application
+├── main.py                 # Main Flask application with AI risk engine
 ├── templates/
 │   ├── login.html          # Login form (username/password only)
-│   ├── verify.html         # "Is this you?" confirmation
+│   ├── verify.html         # "Is this you?" + AI risk analysis panel
 │   ├── verify_otp.html     # OTP entry form
 │   ├── success.html        # Normal login success
 │   ├── login_approved.html # OTP-verified login success
 │   ├── blocked.html        # Blocked login message
-│   └── logs.html           # Admin dashboard
+│   └── logs.html           # Admin dashboard with AI columns
 └── threat_detection.db     # SQLite database (auto-created)
 ```
 
@@ -71,13 +98,14 @@ Since location is based on IP address, this triggers when:
 |-------|--------|-------------|
 | `/` | GET | Redirects to login |
 | `/login` | GET/POST | Login form and processing |
-| `/verify/<id>` | GET | Suspicious activity verification |
+| `/toggle_language` | GET | Switch between Arabic/English |
+| `/verify/<id>` | GET | Suspicious activity verification with AI panel |
 | `/verify_otp/<id>` | GET/POST | OTP verification |
 | `/block_login/<id>` | POST | Block suspicious login |
 | `/success` | GET | Normal login success page |
 | `/login_approved` | GET | OTP-verified success page |
 | `/blocked` | GET | Blocked login page |
-| `/dashboard/logs` | GET | View last 20 login attempts |
+| `/dashboard/logs` | GET | View last 20 login attempts with AI scores |
 | `/logout` | GET | Clear session and logout |
 
 ## Database Tables
@@ -89,33 +117,35 @@ Since location is based on IP address, this triggers when:
 - `id`, `user_id`, `timestamp`, `device_id`, `location`, `ip_address`
 - `result`, `is_suspicious`, `suspicious_reason`, `is_blocked`
 - `otp_code`, `otp_verified`, `username_attempted`
+- `risk_score` (0-100), `ai_recommendation` (ALLOW/REVIEW/BLOCK)
 
 ## UI Design
 
 The interface follows the Absher government portal style:
-- **Primary Color**: Absher green (#0C9C57) on white background
+- **Primary Color**: Rased green (#0C9C57) on white background
 - **Layout**: Clean, centered cards with rounded corners and soft shadows
-- **Header**: Green header bar with "Absher Threat Monitor" branding
+- **Header**: Green header bar with "Rased" branding
 - **RTL Support**: Arabic-first with right-to-left layout and language toggle (EN/ع)
 - **Typography**: System UI fonts with Arabic support
-- **Buttons**: Solid green with white text, hover states
+- **AI Panel**: Dark gradient panel with risk score visualization and recommendation badges
 
 ## Recent Changes
 
-- 2025-11-30: Updated UI to Absher portal style
-  - Green (#0C9C57) primary color theme
-  - RTL Arabic layout with language toggle
-  - Clean government e-service portal design
-  - Arabic labels and messages throughout
+- 2025-11-30: Added AI Risk Engine
+  - Risk score calculation (NEW_DEVICE +40, NEW_LOCATION +40, MULTIPLE_FAILED +20)
+  - AI recommendations (ALLOW/REVIEW/BLOCK based on score thresholds)
+  - Verification page shows AI risk panel with score bar, recommendation, and description
+  - Logs dashboard shows Risk Score and AI Recommendation columns with color coding
+  - Bilingual AI text support (Arabic/English)
+
+- 2025-11-30: Complete bilingual support
+  - Language toggle switches between Arabic RTL and English LTR
+  - Language preference stored in cookie for 1 year
+  - All pages fully translated
+
+- 2025-11-30: System rebranded to "Rased رصد"
 
 - 2025-11-30: Updated to automatic device/location detection
   - Device ID now auto-generated as UUID and stored in cookie
   - Location now captured from IP address automatically
   - Removed manual device_id and location input fields from login form
-  - Users start with no baseline; first login establishes it
-  
-- 2025-11-30: Initial implementation of threat detection system
-  - Flask application with SQLAlchemy ORM
-  - Three suspicious behavior detection mechanisms
-  - OTP simulation for verification
-  - Admin dashboard for login attempt logs

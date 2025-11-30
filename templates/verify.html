@@ -8,8 +8,11 @@
         :root {
             --rased-green: #0C9C57;
             --rased-green-dark: #0A8A4C;
+            --rased-green-light: #E8F5EE;
             --warning-orange: #F59E0B;
             --warning-bg: #FEF3C7;
+            --danger-red: #DC2626;
+            --danger-bg: #FEE2E2;
             --text-dark: #1a1a1a;
             --text-gray: #666666;
             --border-color: #e0e0e0;
@@ -66,7 +69,7 @@
             border-radius: 16px;
             box-shadow: var(--shadow);
             width: 100%;
-            max-width: 500px;
+            max-width: 520px;
             text-align: center;
         }
         .warning-icon {
@@ -85,10 +88,85 @@
             margin-bottom: 16px;
             font-size: 22px;
         }
+        .ai-panel {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .ai-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .ai-header span {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .ai-score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .ai-score-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        .ai-score-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: monospace;
+        }
+        .ai-score-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .ai-score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .ai-score-fill.low { background: #22c55e; }
+        .ai-score-fill.medium { background: #f59e0b; }
+        .ai-score-fill.high { background: #ef4444; }
+        .ai-recommendation {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .ai-recommendation.allow { background: #22c55e; color: white; }
+        .ai-recommendation.review { background: #f59e0b; color: white; }
+        .ai-recommendation.block { background: #ef4444; color: white; }
+        .ai-description {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        .ai-subtitle {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
         .reason-text {
             color: var(--text-dark);
             font-size: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             padding: 16px;
             background: var(--warning-bg);
             border-radius: 8px;
@@ -99,13 +177,13 @@
             color: var(--text-dark);
             font-size: 18px;
             font-weight: 600;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
         .details {
             background: #f8fafc;
             padding: 16px;
             border-radius: 8px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             text-align: {{ 'right' if is_rtl else 'left' }};
             border: 1px solid var(--border-color);
         }
@@ -113,6 +191,9 @@
             color: var(--text-gray);
             font-size: 14px;
             margin-bottom: 8px;
+        }
+        .details p:last-child {
+            margin-bottom: 0;
         }
         .details strong {
             color: var(--text-dark);
@@ -161,6 +242,33 @@
         <div class="verify-card">
             <div class="warning-icon">&#9888;</div>
             <h1>{% if is_rtl %}تم اكتشاف نشاط غير عادي{% else %}Unusual Activity Detected{% endif %}</h1>
+            
+            <div class="ai-panel">
+                <div class="ai-header">
+                    <span>&#129302; {% if is_rtl %}تحليل الذكاء الاصطناعي{% else %}AI Analysis{% endif %}</span>
+                </div>
+                
+                <div class="ai-score-row">
+                    <span class="ai-score-label">{% if is_rtl %}درجة الخطورة{% else %}Risk Score{% endif %}</span>
+                    <span class="ai-score-value">{{ login_attempt.risk_score }} / 100</span>
+                </div>
+                
+                <div class="ai-score-bar">
+                    <div class="ai-score-fill {% if login_attempt.risk_score >= 70 %}high{% elif login_attempt.risk_score >= 40 %}medium{% else %}low{% endif %}" style="width: {{ login_attempt.risk_score }}%;"></div>
+                </div>
+                
+                <div class="ai-recommendation {% if login_attempt.ai_recommendation == 'BLOCK' %}block{% elif login_attempt.ai_recommendation == 'REVIEW' %}review{% else %}allow{% endif %}">
+                    {% if is_rtl %}
+                        {% if login_attempt.ai_recommendation == 'BLOCK' %}حظر{% elif login_attempt.ai_recommendation == 'REVIEW' %}مراجعة{% else %}سماح{% endif %}
+                    {% else %}
+                        {{ login_attempt.ai_recommendation }}
+                    {% endif %}
+                </div>
+                
+                <p class="ai-description">{{ risk_description }}</p>
+                
+                <p class="ai-subtitle">{% if is_rtl %}هذا القرار مدعوم بتحليل الذكاء الاصطناعي من رصد{% else %}This decision is supported by Rased AI risk analysis{% endif %}</p>
+            </div>
             
             <div class="reason-text">
                 {{ reason_text }}
