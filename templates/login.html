@@ -121,6 +121,23 @@
             border-radius: 4px;
             font-family: monospace;
         }
+        .security-note {
+            margin-top: 15px;
+            padding: 12px;
+            background: #ecfdf5;
+            border-radius: 8px;
+            border: 1px solid #a7f3d0;
+        }
+        .security-note p {
+            color: #047857;
+            font-size: 12px;
+            margin: 0;
+        }
+        .security-note strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #065f46;
+        }
         .nav-link {
             display: block;
             text-align: center;
@@ -152,22 +169,12 @@
         <form method="POST" action="{{ url_for('login') }}">
             <div class="form-group">
                 <label for="username">Username</label>
-                <input type="text" id="username" name="username" required placeholder="Enter your username">
+                <input type="text" id="username" name="username" required placeholder="Enter your username" autocomplete="username">
             </div>
             
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" required placeholder="Enter your password">
-            </div>
-            
-            <div class="form-group">
-                <label for="device_id">Device ID</label>
-                <input type="text" id="device_id" name="device_id" required placeholder="e.g., device-001">
-            </div>
-            
-            <div class="form-group">
-                <label for="location">Location</label>
-                <input type="text" id="location" name="location" required placeholder="e.g., Riyadh">
+                <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
             </div>
             
             <button type="submit">Login</button>
@@ -176,9 +183,12 @@
         <div class="demo-info">
             <h3>Demo Credentials</h3>
             <p><code>test_user</code> / <code>Password123</code></p>
-            <p>Device: <code>device-001</code> | Location: <code>Riyadh</code></p>
-            <p style="margin-top: 10px;"><code>admin_user</code> / <code>Admin456</code></p>
-            <p>Device: <code>device-admin</code> | Location: <code>Jeddah</code></p>
+            <p><code>admin_user</code> / <code>Admin456</code></p>
+        </div>
+        
+        <div class="security-note">
+            <p><strong>Automatic Security Detection</strong></p>
+            <p>Your device ID and location are automatically captured to detect suspicious login attempts.</p>
         </div>
         
         <a href="{{ url_for('dashboard_logs') }}" class="nav-link">View Login Attempts Log</a>

@@ -21,10 +21,11 @@ SUSPICIOUS BEHAVIORS DETECTED:
 import os
 import random
 import string
+import uuid
 from datetime import datetime, timedelta
 from functools import wraps
 
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, make_response
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -199,15 +200,28 @@ def login():
     
     GET: Display the login form
     POST: Process login attempt with suspicious behavior detection
+    
+    AUTOMATIC DETECTION:
+    - device_id: Retrieved from cookie, or generated as UUID if not exists
+    - location: Automatically captured from client IP address
     """
+    device_id = request.cookies.get('device_id')
+    new_device_cookie = False
+    
+    if not device_id:
+        device_id = str(uuid.uuid4())
+        new_device_cookie = True
+    
     if request.method == 'GET':
-        return render_template('login.html')
+        response = make_response(render_template('login.html'))
+        if new_device_cookie:
+            response.set_cookie('device_id', device_id, max_age=365*24*60*60, httponly=True, samesite='Lax')
+        return response
     
     username = request.form.get('username', '').strip()
     password = request.form.get('password', '')
-    device_id = request.form.get('device_id', '').strip()
-    location = request.form.get('location', '').strip()
     ip_address = request.remote_addr or '127.0.0.1'
+    location = ip_address
     
     user = User.query.filter_by(username=username).first()
     
@@ -225,7 +239,10 @@ def login():
         db.session.commit()
         
         flash('Invalid credentials. Please try again.', 'error')
-        return render_template('login.html')
+        response = make_response(render_template('login.html'))
+        if new_device_cookie:
+            response.set_cookie('device_id', device_id, max_age=365*24*60*60, httponly=True, samesite='Lax')
+        return response
     
     suspicious_reasons = []
     
@@ -256,7 +273,10 @@ def login():
         db.session.add(login_attempt)
         db.session.commit()
         
-        return redirect(url_for('verify', login_attempt_id=login_attempt.id))
+        response = make_response(redirect(url_for('verify', login_attempt_id=login_attempt.id)))
+        if new_device_cookie:
+            response.set_cookie('device_id', device_id, max_age=365*24*60*60, httponly=True, samesite='Lax')
+        return response
     
     login_attempt = LoginAttempt(
         user_id=user.id,
@@ -277,7 +297,10 @@ def login():
     session['user_id'] = user.id
     session['username'] = user.username
     
-    return redirect(url_for('success'))
+    response = make_response(redirect(url_for('success')))
+    if new_device_cookie:
+        response.set_cookie('device_id', device_id, max_age=365*24*60*60, httponly=True, samesite='Lax')
+    return response
 
 
 @app.route('/verify/<int:login_attempt_id>')
@@ -445,8 +468,9 @@ def init_db():
     1. test_user / Password123 - Standard demo user
     2. admin_user / Admin456 - Second demo user
     
-    Both users start with last_device_id and last_location set,
-    so any different device/location will trigger suspicious behavior detection.
+    Users start with NO last_device_id or last_location set.
+    The first successful login establishes the baseline.
+    Subsequent logins from different devices/IPs will trigger suspicious behavior detection.
     """
     with app.app_context():
         db.create_all()
@@ -455,16 +479,16 @@ def init_db():
             user1 = User(
                 username='test_user',
                 phone='+9665xxxxxxx',
-                last_device_id='device-001',
-                last_location='Riyadh'
+                last_device_id=None,
+                last_location=None
             )
             user1.set_password('Password123')
             
             user2 = User(
                 username='admin_user',
                 phone='+9665yyyyyyy',
-                last_device_id='device-admin',
-                last_location='Jeddah'
+                last_device_id=None,
+                last_location=None
             )
             user2.set_password('Admin456')
             
@@ -475,6 +499,7 @@ def init_db():
             print("Demo users created:")
             print("  - Username: test_user, Password: Password123")
             print("  - Username: admin_user, Password: Admin456")
+            print("  - Note: First login will establish device/location baseline")
 
 
 # ============================================================

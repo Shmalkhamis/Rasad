@@ -5,8 +5,8 @@ A demo web application simulating a government portal login system (like Absher)
 ## Overview
 
 This system demonstrates how to detect and handle suspicious login attempts by monitoring:
-1. **New Device** - Login from an unknown device
-2. **New Location** - Login from a different location
+1. **New Device** - Login from an unknown device (tracked via browser cookie)
+2. **New Location** - Login from a different IP address
 3. **Multiple Failed Attempts** - 3+ failed logins in the last 10 minutes
 
 ## How to Run
@@ -20,24 +20,30 @@ The app runs on port 5000.
 
 ## Demo Credentials
 
-| Username | Password | Device ID | Location |
-|----------|----------|-----------|----------|
-| test_user | Password123 | device-001 | Riyadh |
-| admin_user | Admin456 | device-admin | Jeddah |
+| Username | Password |
+|----------|----------|
+| test_user | Password123 |
+| admin_user | Admin456 |
+
+## Automatic Security Detection
+
+The system automatically captures:
+- **Device ID**: Generated as a UUID and stored in a browser cookie (persists for 1 year)
+- **Location**: Captured from the client's IP address
+
+Users do NOT manually enter device or location information - it's all automatic.
 
 ## Testing Suspicious Behavior Detection
 
-### Test 1: New Device
-1. Login with `test_user` / `Password123`
-2. Use Device ID: `new-device-xyz` (different from `device-001`)
-3. Location: `Riyadh` (same as stored)
-4. System will flag as suspicious and require OTP verification
+### Test 1: New Device Detection
+1. Login with `test_user` / `Password123` (establishes baseline)
+2. Clear your browser cookies (simulates new device)
+3. Login again - system will detect NEW_DEVICE and require OTP
 
-### Test 2: New Location
-1. Login with `test_user` / `Password123`
-2. Device ID: `device-001`
-3. Location: `Dubai` (different from `Riyadh`)
-4. System will flag as suspicious and require OTP verification
+### Test 2: New Location Detection
+Since location is based on IP address, this triggers when:
+- Logging in from a different network/IP
+- For demo purposes, the first login establishes the IP baseline
 
 ### Test 3: Multiple Failed Attempts
 1. Attempt login 3 times with wrong password
@@ -49,7 +55,7 @@ The app runs on port 5000.
 .
 ├── main.py                 # Main Flask application
 ├── templates/
-│   ├── login.html          # Login form
+│   ├── login.html          # Login form (username/password only)
 │   ├── verify.html         # "Is this you?" confirmation
 │   ├── verify_otp.html     # OTP entry form
 │   ├── success.html        # Normal login success
@@ -86,6 +92,12 @@ The app runs on port 5000.
 
 ## Recent Changes
 
+- 2025-11-30: Updated to automatic device/location detection
+  - Device ID now auto-generated as UUID and stored in cookie
+  - Location now captured from IP address automatically
+  - Removed manual device_id and location input fields from login form
+  - Users start with no baseline; first login establishes it
+  
 - 2025-11-30: Initial implementation of threat detection system
   - Flask application with SQLAlchemy ORM
   - Three suspicious behavior detection mechanisms
