@@ -1,4 +1,4 @@
-modules = ["python-3.11"]
+modules = ["python-3.11", "postgresql-16"]
 [agent]
 expertMode = true
 
@@ -34,9 +34,13 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 40397
+localPort = 42523
+externalPort = 3000
+
+[[ports]]
+localPort = 43045
 externalPort = 3001
 
 [[ports]]
-localPort = 42523
-externalPort = 3000
+localPort = 46167
+externalPort = 3002

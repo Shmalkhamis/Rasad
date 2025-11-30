@@ -107,9 +107,10 @@ Since location is based on IP address, this triggers when:
 | `/toggle_language` | GET | Switch between Arabic/English |
 | `/verify/<id>` | GET | Suspicious activity verification with AI panel |
 | `/verify_otp/<id>` | GET/POST | OTP verification |
-| `/nafath_start/<id>` | GET | Nafath verification simulation page |
+| `/nafath_start/<id>` | GET | Nafath verification page |
 | `/nafath_confirm/<id>` | POST | Approve login via Nafath |
 | `/nafath_reject/<id>` | POST | Reject login via Nafath |
+| `/external_alert/<id>` | GET | External security alert notification page |
 | `/block_login/<id>` | POST | Block suspicious login |
 | `/success` | GET | Normal login success page |
 | `/login_approved` | GET | OTP-verified success page |
@@ -140,6 +141,14 @@ The interface follows the Absher government portal style:
 - **AI Panel**: Dark gradient panel with risk score visualization and recommendation badges
 
 ## Recent Changes
+
+- 2025-11-30: Added External Security Alert Notification
+  - New /external_alert/<id> route for push notification-style alerts
+  - Blurred dark background with centered notification card
+  - Shows login details: time, device, location, risk score
+  - "Yes, this is me" and "This wasn't me" action buttons
+  - Logs dashboard has "Send Alert" button for suspicious logins
+  - Slide-in animation for notification appearance
 
 - 2025-11-30: Made UI Production-Ready
   - Removed all simulation/demo language from templates

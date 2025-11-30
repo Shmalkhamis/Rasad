@@ -610,6 +610,36 @@ def nafath_reject(login_attempt_id):
     return render_template('nafath_rejected.html')
 
 
+# ============================================================
+# EXTERNAL SECURITY ALERT
+# ============================================================
+
+@app.route('/external_alert/<int:login_attempt_id>')
+def external_alert(login_attempt_id):
+    """
+    EXTERNAL SECURITY ALERT ROUTE
+    
+    Shows a push notification-style security alert for suspicious login attempts.
+    Only accessible for suspicious attempts that are pending verification.
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    if login_attempt.is_blocked:
+        return redirect(url_for('blocked'))
+    
+    if login_attempt.otp_verified:
+        return redirect(url_for('success'))
+    
+    if not login_attempt.is_suspicious and login_attempt.result != 'success_but_needs_verification':
+        return redirect(url_for('login'))
+    
+    user = User.query.get(login_attempt.user_id)
+    
+    return render_template('external_alert.html',
+                          login_attempt=login_attempt,
+                          username=user.username if user else 'Unknown')
+
+
 @app.route('/success')
 def success():
     """Success page after normal login"""
