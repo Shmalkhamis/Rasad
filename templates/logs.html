@@ -41,17 +41,15 @@
             align-items: center;
             gap: 12px;
         }
-        .header-logo {
-            width: 36px;
-            height: 36px;
-            background: white;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: var(--rased-green);
-            font-size: 14px;
+        .rasad-logo {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+        }
+        @media (max-width: 480px) {
+            .rasad-logo {
+                height: 30px;
+            }
         }
         .header-nav {
             display: flex;
@@ -275,8 +273,7 @@
 <body>
     <header class="header">
         <div class="header-title">
-            <div class="header-logo">R</div>
-            <span>{% if is_rtl %}رصد{% else %}Rasad{% endif %}</span>
+            <img src="{{ url_for('static', filename='images/rasad_logo.png') }}" alt="{% if is_rtl %}رصد{% else %}Rasad{% endif %}" class="rasad-logo">
         </div>
         <nav class="header-nav">
             <a href="{{ url_for('login') }}">{% if is_rtl %}الدخول{% else %}Login{% endif %}</a>

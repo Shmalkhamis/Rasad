@@ -71,18 +71,16 @@
             align-items: center;
             gap: 12px;
         }
-        .app-icon {
-            width: 44px;
+        .rasad-logo {
             height: 44px;
-            background: white;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: var(--rased-green);
-            font-size: 18px;
+            width: auto;
+            object-fit: contain;
             flex-shrink: 0;
+        }
+        @media (max-width: 480px) {
+            .rasad-logo {
+                height: 36px;
+            }
         }
         .header-text {
             flex: 1;
@@ -243,7 +241,7 @@
     
     <div class="notification-card">
         <div class="notification-header">
-            <div class="app-icon">R</div>
+            <img src="{{ url_for('static', filename='images/rasad_logo.png') }}" alt="{% if is_rtl %}رصد{% else %}Rasad{% endif %}" class="rasad-logo">
             <div class="header-text">
                 <h1>{% if is_rtl %}تنبيه أمني{% else %}Security Alert{% endif %}</h1>
                 <span class="app-name">{% if is_rtl %}رصد{% else %}Rasad{% endif %}</span>
