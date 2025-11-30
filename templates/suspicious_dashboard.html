@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if is_rtl %}رصد - لوحة التهديدات{% else %}Rased - Threat Dashboard{% endif %}</title>
+    <title>{% if is_rtl %}رصد - لوحة التهديدات{% else %}Rasad - Threat Dashboard{% endif %}</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -427,7 +427,7 @@
     <header class="header">
         <div class="header-title">
             <div class="header-logo">R</div>
-            <span>Rased</span>
+            <span>{% if is_rtl %}رصد{% else %}Rasad{% endif %}</span>
         </div>
         <nav class="header-nav">
             <a href="{{ url_for('login') }}">{% if is_rtl %}الدخول{% else %}Login{% endif %}</a>
@@ -452,7 +452,7 @@
             <div class="summary-card">
                 <div class="summary-card-header">
                     <div class="summary-card-icon blocked">&#128683;</div>
-                    <span class="summary-card-title">{% if is_rtl %}محظور بواسطة رصد{% else %}Blocked by Rased{% endif %}</span>
+                    <span class="summary-card-title">{% if is_rtl %}محظور بواسطة رصد{% else %}Blocked by Rasad{% endif %}</span>
                 </div>
                 <div class="summary-card-value blocked">{{ total_blocked }}</div>
             </div>

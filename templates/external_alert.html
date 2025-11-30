@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if is_rtl %}تنبيه أمني من رصد{% else %}Rased Security Alert{% endif %}</title>
+    <title>{% if is_rtl %}تنبيه أمني من رصد{% else %}Rasad Security Alert{% endif %}</title>
     <style>
         :root {
             --rased-green: #0C9C57;
@@ -246,7 +246,7 @@
             <div class="app-icon">R</div>
             <div class="header-text">
                 <h1>{% if is_rtl %}تنبيه أمني{% else %}Security Alert{% endif %}</h1>
-                <span class="app-name">Rased رصد</span>
+                <span class="app-name">{% if is_rtl %}رصد{% else %}Rasad{% endif %}</span>
             </div>
             <span class="alert-badge">
                 <span class="pulse-dot"></span>

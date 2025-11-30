@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rased - التحقق</title>
+    <title>{% if is_rtl %}رصد - التحقق{% else %}Rasad - Verification{% endif %}</title>
     <style>
         :root {
             --rased-green: #0C9C57;
@@ -346,7 +346,7 @@
     <header class="header">
         <div class="header-title">
             <div class="header-logo">R</div>
-            <span>Rased</span>
+            <span>{% if is_rtl %}رصد{% else %}Rasad{% endif %}</span>
         </div>
     </header>
     
@@ -379,7 +379,7 @@
                 
                 <p class="ai-description">{{ risk_description }}</p>
                 
-                <p class="ai-subtitle">{% if is_rtl %}هذا القرار مدعوم بتحليل الذكاء الاصطناعي من رصد{% else %}This decision is supported by Rased AI risk analysis{% endif %}</p>
+                <p class="ai-subtitle">{% if is_rtl %}هذا القرار مدعوم بتحليل الذكاء الاصطناعي من رصد{% else %}This decision is supported by Rasad AI risk analysis{% endif %}</p>
             </div>
             
             {% if login_attempt.anomaly_score > 0 %}
@@ -392,7 +392,7 @@
                     {% if is_rtl %}
                     رصد اكتشف سلوك غير طبيعي في هذا الدخول.
                     {% else %}
-                    Rased detected abnormal behavior in this login.
+                    Rasad detected abnormal behavior in this login.
                     {% endif %}
                 </div>
                 

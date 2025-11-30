@@ -966,7 +966,7 @@ def init_db():
             db.session.commit()
         
         print("\n" + "=" * 40)
-        print("=== Rased Test Users Loaded ===")
+        print("=== Rasad Test Users Loaded ===")
         print("=" * 40)
         
         users = User.query.all()

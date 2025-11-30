@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rased - سجل الدخول</title>
+    <title>{% if is_rtl %}رصد - سجل الدخول{% else %}Rasad - Login Log{% endif %}</title>
     <style>
         :root {
             --rased-green: #0C9C57;
@@ -276,7 +276,7 @@
     <header class="header">
         <div class="header-title">
             <div class="header-logo">R</div>
-            <span>Rased</span>
+            <span>{% if is_rtl %}رصد{% else %}Rasad{% endif %}</span>
         </div>
         <nav class="header-nav">
             <a href="{{ url_for('login') }}">{% if is_rtl %}الدخول{% else %}Login{% endif %}</a>
