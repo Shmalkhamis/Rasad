@@ -176,10 +176,12 @@
             <div class="info-text">
                 {% if is_rtl %}
                 تم إرسال رمز التحقق إلى رقم الهاتف المسجل<br>
-                <strong style="direction: ltr; display: inline-block;">{{ phone }}</strong>
+                <strong style="direction: ltr; display: inline-block;">{{ phone }}</strong><br><br>
+                <span style="font-size: 24px; font-weight: bold; color: #0C9C57; letter-spacing: 4px;">{{ otp_code }}</span>
                 {% else %}
                 A one-time code has been sent to your registered mobile number<br>
-                <strong style="direction: ltr; display: inline-block;">{{ phone }}</strong>
+                <strong style="direction: ltr; display: inline-block;">{{ phone }}</strong><br><br>
+                <span style="font-size: 24px; font-weight: bold; color: #0C9C57; letter-spacing: 4px;">{{ otp_code }}</span>
                 {% endif %}
             </div>
             

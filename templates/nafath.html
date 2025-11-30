@@ -206,13 +206,13 @@
             <div class="button-group">
                 <form action="{{ url_for('nafath_confirm', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 140px;">
                     <button type="submit" class="btn btn-approve" style="width: 100%;">
-                        {% if is_rtl %}الموافقة على الطلب{% else %}Approve Request{% endif %}
+                        {% if is_rtl %}موافقة{% else %}Approve{% endif %}
                     </button>
                 </form>
                 
                 <form action="{{ url_for('nafath_reject', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 140px;">
                     <button type="submit" class="btn btn-reject" style="width: 100%;">
-                        {% if is_rtl %}رفض الطلب{% else %}Reject Request{% endif %}
+                        {% if is_rtl %}رفض{% else %}Reject{% endif %}
                     </button>
                 </form>
             </div>
