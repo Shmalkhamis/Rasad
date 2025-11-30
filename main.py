@@ -1,6 +1,486 @@
-def main():
-    print("Hello from repl-nix-workspace!")
+"""
+============================================================
+THREAT / SUSPICIOUS BEHAVIOR DETECTION SYSTEM - DEMO
+============================================================
+
+HOW TO RUN IN REPLIT:
+1. Click the "Run" button, or
+2. In the Shell, run: python main.py
+
+This demo simulates a login system that detects suspicious behaviors
+and triggers extra verification before allowing login.
+
+SUSPICIOUS BEHAVIORS DETECTED:
+1. NEW_DEVICE - Login from a device different than the last known device
+2. NEW_LOCATION - Login from a location different than the last known location  
+3. MULTIPLE_FAILED_ATTEMPTS - 3+ failed login attempts in the last 10 minutes
+
+============================================================
+"""
+
+import os
+import random
+import string
+from datetime import datetime, timedelta
+from functools import wraps
+
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///threat_detection.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+db = SQLAlchemy(app)
 
 
-if __name__ == "__main__":
-    main()
+# ============================================================
+# DATABASE MODELS
+# ============================================================
+
+class User(db.Model):
+    """
+    User model stores basic user information.
+    - last_device_id: The device ID from the user's most recent successful login
+    - last_location: The location from the user's most recent successful login
+    These fields are used to detect NEW_DEVICE and NEW_LOCATION suspicious behaviors.
+    """
+    __tablename__ = 'users'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(256), nullable=False)
+    phone = db.Column(db.String(20), nullable=False)
+    last_device_id = db.Column(db.String(100), nullable=True)
+    last_location = db.Column(db.String(100), nullable=True)
+    
+    login_attempts = db.relationship('LoginAttempt', backref='user', lazy=True)
+    
+    def set_password(self, password):
+        """Hash and store the password"""
+        self.password_hash = generate_password_hash(password)
+    
+    def check_password(self, password):
+        """Verify password against stored hash"""
+        return check_password_hash(self.password_hash, password)
+
+
+class LoginAttempt(db.Model):
+    """
+    LoginAttempt model tracks all login attempts for auditing and suspicious behavior detection.
+    
+    Fields:
+    - result: "success", "failed", or "success_but_needs_verification"
+    - is_suspicious: True if any suspicious behavior was detected
+    - suspicious_reason: The reason code (NEW_DEVICE, NEW_LOCATION, MULTIPLE_FAILED_ATTEMPTS)
+    - is_blocked: True if the user chose to block this login attempt
+    - otp_code: The generated OTP code for verification (stored for demo purposes)
+    - otp_verified: True if the OTP was correctly entered
+    """
+    __tablename__ = 'login_attempts'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    device_id = db.Column(db.String(100), nullable=True)
+    location = db.Column(db.String(100), nullable=True)
+    ip_address = db.Column(db.String(50), nullable=True)
+    result = db.Column(db.String(50), nullable=False)
+    is_suspicious = db.Column(db.Boolean, default=False)
+    suspicious_reason = db.Column(db.String(100), nullable=True)
+    is_blocked = db.Column(db.Boolean, default=False)
+    otp_code = db.Column(db.String(6), nullable=True)
+    otp_verified = db.Column(db.Boolean, default=False)
+    username_attempted = db.Column(db.String(80), nullable=True)
+
+
+# ============================================================
+# SUSPICIOUS BEHAVIOR DETECTION FUNCTIONS
+# ============================================================
+
+def check_new_device(user, device_id):
+    """
+    CHECK #1: NEW_DEVICE Detection
+    
+    Compares the device_id from the current login attempt with the user's
+    last_device_id stored in the database.
+    
+    Returns True if:
+    - The user has logged in before (has a last_device_id), AND
+    - The current device_id is different from last_device_id
+    
+    First-time logins (last_device_id is None) are NOT flagged as suspicious.
+    """
+    if user.last_device_id is None:
+        return False
+    return user.last_device_id != device_id
+
+
+def check_new_location(user, location):
+    """
+    CHECK #2: NEW_LOCATION Detection
+    
+    Compares the location from the current login attempt with the user's
+    last_location stored in the database.
+    
+    Returns True if:
+    - The user has logged in before (has a last_location), AND
+    - The current location is different from last_location
+    
+    First-time logins (last_location is None) are NOT flagged as suspicious.
+    """
+    if user.last_location is None:
+        return False
+    return user.last_location.lower() != location.lower()
+
+
+def check_multiple_failed_attempts(username):
+    """
+    CHECK #3: MULTIPLE_FAILED_ATTEMPTS Detection
+    
+    Counts failed login attempts for this username within the last 10 minutes.
+    We query by username_attempted (not user_id) because failed logins may not
+    have a valid user_id if the username doesn't exist.
+    
+    Returns True if there are 3 or more failed attempts in that time window.
+    
+    This helps detect brute-force attacks or account takeover attempts.
+    """
+    ten_minutes_ago = datetime.utcnow() - timedelta(minutes=10)
+    
+    failed_count = LoginAttempt.query.filter(
+        LoginAttempt.username_attempted == username,
+        LoginAttempt.result == 'failed',
+        LoginAttempt.timestamp >= ten_minutes_ago
+    ).count()
+    
+    return failed_count >= 3
+
+
+def generate_otp():
+    """
+    OTP GENERATION
+    
+    Generates a random 6-digit OTP code for verification.
+    In a production system, this would be sent via SMS.
+    For this demo, it's displayed on the verification page.
+    """
+    return ''.join(random.choices(string.digits, k=6))
+
+
+def get_suspicious_reason_text(reason):
+    """
+    Converts suspicious reason codes to human-readable messages.
+    """
+    reasons = {
+        'NEW_DEVICE': 'We detected a login from a new device.',
+        'NEW_LOCATION': 'We detected a login from a new location.',
+        'MULTIPLE_FAILED_ATTEMPTS': 'We detected multiple failed login attempts on your account.'
+    }
+    return reasons.get(reason, 'We detected unusual activity.')
+
+
+# ============================================================
+# ROUTES
+# ============================================================
+
+@app.route('/')
+def index():
+    """Redirect to login page"""
+    return redirect(url_for('login'))
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    """
+    LOGIN ROUTE
+    
+    GET: Display the login form
+    POST: Process login attempt with suspicious behavior detection
+    """
+    if request.method == 'GET':
+        return render_template('login.html')
+    
+    username = request.form.get('username', '').strip()
+    password = request.form.get('password', '')
+    device_id = request.form.get('device_id', '').strip()
+    location = request.form.get('location', '').strip()
+    ip_address = request.remote_addr or '127.0.0.1'
+    
+    user = User.query.filter_by(username=username).first()
+    
+    if not user or not user.check_password(password):
+        login_attempt = LoginAttempt(
+            user_id=user.id if user else None,
+            username_attempted=username,
+            device_id=device_id,
+            location=location,
+            ip_address=ip_address,
+            result='failed',
+            is_suspicious=False
+        )
+        db.session.add(login_attempt)
+        db.session.commit()
+        
+        flash('Invalid credentials. Please try again.', 'error')
+        return render_template('login.html')
+    
+    suspicious_reasons = []
+    
+    if check_new_device(user, device_id):
+        suspicious_reasons.append('NEW_DEVICE')
+    
+    if check_new_location(user, location):
+        suspicious_reasons.append('NEW_LOCATION')
+    
+    if check_multiple_failed_attempts(username):
+        suspicious_reasons.append('MULTIPLE_FAILED_ATTEMPTS')
+    
+    is_suspicious = len(suspicious_reasons) > 0
+    
+    if is_suspicious:
+        otp_code = generate_otp()
+        login_attempt = LoginAttempt(
+            user_id=user.id,
+            username_attempted=username,
+            device_id=device_id,
+            location=location,
+            ip_address=ip_address,
+            result='success_but_needs_verification',
+            is_suspicious=True,
+            suspicious_reason=suspicious_reasons[0],
+            otp_code=otp_code
+        )
+        db.session.add(login_attempt)
+        db.session.commit()
+        
+        return redirect(url_for('verify', login_attempt_id=login_attempt.id))
+    
+    login_attempt = LoginAttempt(
+        user_id=user.id,
+        username_attempted=username,
+        device_id=device_id,
+        location=location,
+        ip_address=ip_address,
+        result='success',
+        is_suspicious=False
+    )
+    db.session.add(login_attempt)
+    
+    user.last_device_id = device_id
+    user.last_location = location
+    
+    db.session.commit()
+    
+    session['user_id'] = user.id
+    session['username'] = user.username
+    
+    return redirect(url_for('success'))
+
+
+@app.route('/verify/<int:login_attempt_id>')
+def verify(login_attempt_id):
+    """
+    VERIFICATION ROUTE
+    
+    Displayed when a login attempt is flagged as suspicious.
+    Shows the reason for the flag and asks "Is this you?"
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    if login_attempt.is_blocked:
+        return redirect(url_for('blocked'))
+    
+    if login_attempt.otp_verified:
+        return redirect(url_for('success'))
+    
+    reason_text = get_suspicious_reason_text(login_attempt.suspicious_reason)
+    user = User.query.get(login_attempt.user_id)
+    
+    return render_template('verify.html', 
+                         login_attempt=login_attempt,
+                         reason_text=reason_text,
+                         phone=user.phone if user else 'Unknown')
+
+
+@app.route('/verify_otp_start/<int:login_attempt_id>', methods=['POST'])
+def verify_otp_start(login_attempt_id):
+    """
+    OTP START ROUTE
+    
+    Called when user clicks "Yes, this is me" on the verification page.
+    Redirects to the OTP entry page.
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    if login_attempt.is_blocked:
+        return redirect(url_for('blocked'))
+    
+    return redirect(url_for('verify_otp_page', login_attempt_id=login_attempt_id))
+
+
+@app.route('/verify_otp/<int:login_attempt_id>', methods=['GET', 'POST'])
+def verify_otp_page(login_attempt_id):
+    """
+    OTP VERIFICATION ROUTE
+    
+    GET: Display the OTP entry form (with simulated OTP shown for demo)
+    POST: Verify the entered OTP
+    
+    OTP VERIFICATION LOGIC:
+    - If OTP matches: Mark as verified, update user's device/location, log in
+    - If OTP doesn't match: Show error, allow retry
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    if login_attempt.is_blocked:
+        return redirect(url_for('blocked'))
+    
+    if login_attempt.otp_verified:
+        return redirect(url_for('success'))
+    
+    user = User.query.get(login_attempt.user_id)
+    
+    if request.method == 'GET':
+        return render_template('verify_otp.html',
+                             login_attempt=login_attempt,
+                             phone=user.phone if user else 'Unknown')
+    
+    entered_otp = request.form.get('otp', '').strip()
+    
+    if entered_otp == login_attempt.otp_code:
+        login_attempt.otp_verified = True
+        login_attempt.is_blocked = False
+        login_attempt.result = 'success'
+        
+        if user:
+            user.last_device_id = login_attempt.device_id
+            user.last_location = login_attempt.location
+        
+        db.session.commit()
+        
+        session['user_id'] = user.id
+        session['username'] = user.username
+        
+        return redirect(url_for('login_approved'))
+    
+    flash('Incorrect OTP. Please try again.', 'error')
+    return render_template('verify_otp.html',
+                         login_attempt=login_attempt,
+                         phone=user.phone if user else 'Unknown')
+
+
+@app.route('/block_login/<int:login_attempt_id>', methods=['POST'])
+def block_login(login_attempt_id):
+    """
+    BLOCK LOGIN ROUTE
+    
+    Called when user clicks "No, block this login" on the verification page.
+    Marks the login attempt as blocked and does NOT update the user's
+    last_device_id or last_location.
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    login_attempt.is_blocked = True
+    login_attempt.result = 'blocked'
+    db.session.commit()
+    
+    return redirect(url_for('blocked'))
+
+
+@app.route('/success')
+def success():
+    """Success page after normal login"""
+    username = session.get('username', 'User')
+    return render_template('success.html', username=username)
+
+
+@app.route('/login_approved')
+def login_approved():
+    """Success page after OTP verification"""
+    username = session.get('username', 'User')
+    return render_template('login_approved.html', username=username)
+
+
+@app.route('/blocked')
+def blocked():
+    """Page shown when a login is blocked"""
+    return render_template('blocked.html')
+
+
+@app.route('/dashboard/logs')
+def dashboard_logs():
+    """
+    ADMIN DASHBOARD - LOGIN ATTEMPTS LOG
+    
+    Displays the last 20 login attempts for debugging and demo purposes.
+    Shows all fields including suspicious flags and OTP status.
+    """
+    login_attempts = LoginAttempt.query.order_by(
+        LoginAttempt.timestamp.desc()
+    ).limit(20).all()
+    
+    return render_template('logs.html', login_attempts=login_attempts)
+
+
+@app.route('/logout')
+def logout():
+    """Clear session and redirect to login"""
+    session.clear()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('login'))
+
+
+# ============================================================
+# DATABASE INITIALIZATION AND SEED DATA
+# ============================================================
+
+def init_db():
+    """
+    Initialize the database and seed demo users.
+    
+    DEMO USERS:
+    1. test_user / Password123 - Standard demo user
+    2. admin_user / Admin456 - Second demo user
+    
+    Both users start with last_device_id and last_location set,
+    so any different device/location will trigger suspicious behavior detection.
+    """
+    with app.app_context():
+        db.create_all()
+        
+        if User.query.count() == 0:
+            user1 = User(
+                username='test_user',
+                phone='+9665xxxxxxx',
+                last_device_id='device-001',
+                last_location='Riyadh'
+            )
+            user1.set_password('Password123')
+            
+            user2 = User(
+                username='admin_user',
+                phone='+9665yyyyyyy',
+                last_device_id='device-admin',
+                last_location='Jeddah'
+            )
+            user2.set_password('Admin456')
+            
+            db.session.add(user1)
+            db.session.add(user2)
+            db.session.commit()
+            
+            print("Demo users created:")
+            print("  - Username: test_user, Password: Password123")
+            print("  - Username: admin_user, Password: Admin456")
+
+
+# ============================================================
+# APPLICATION ENTRY POINT
+# ============================================================
+
+if __name__ == '__main__':
+    init_db()
+    app.run(host='0.0.0.0', port=5000, debug=True)

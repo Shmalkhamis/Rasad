@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Attempts Log - Threat Detection System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        h1 {
+            color: #1a1a2e;
+            font-size: 24px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        .nav-links a {
+            color: #4a90d9;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            transition: background 0.2s;
+        }
+        .nav-links a:hover {
+            background: #e2e8f0;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+        tr:hover {
+            background: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: #d1fae5;
+            color: #047857;
+        }
+        .badge-failed {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .badge-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .badge-blocked {
+            background: #fecaca;
+            color: #991b1b;
+        }
+        .badge-suspicious {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-verified {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #64748b;
+        }
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .reason-code {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Login Attempts Log</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('login') }}">Login Page</a>
+                <a href="{{ url_for('dashboard_logs') }}">Refresh</a>
+            </div>
+        </div>
+        
+        {% if login_attempts %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>Username</th>
+                        <th>Device ID</th>
+                        <th>Location</th>
+                        <th>IP Address</th>
+                        <th>Result</th>
+                        <th>Suspicious</th>
+                        <th>Reason</th>
+                        <th>OTP Verified</th>
+                        <th>Blocked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in login_attempts %}
+                    <tr>
+                        <td>{{ attempt.id }}</td>
+                        <td>{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>{{ attempt.username_attempted or '-' }}</td>
+                        <td>{{ attempt.device_id or '-' }}</td>
+                        <td>{{ attempt.location or '-' }}</td>
+                        <td>{{ attempt.ip_address or '-' }}</td>
+                        <td>
+                            {% if attempt.result == 'success' %}
+                                <span class="badge badge-success">Success</span>
+                            {% elif attempt.result == 'failed' %}
+                                <span class="badge badge-failed">Failed</span>
+                            {% elif attempt.result == 'success_but_needs_verification' %}
+                                <span class="badge badge-pending">Needs Verification</span>
+                            {% elif attempt.result == 'blocked' %}
+                                <span class="badge badge-blocked">Blocked</span>
+                            {% else %}
+                                <span class="badge">{{ attempt.result }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attempt.is_suspicious %}
+                                <span class="badge badge-suspicious">Yes</span>
+                            {% else %}
+                                <span style="color: #9ca3af;">No</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attempt.suspicious_reason %}
+                                <span class="reason-code">{{ attempt.suspicious_reason }}</span>
+                            {% else %}
+                                <span style="color: #9ca3af;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attempt.otp_verified %}
+                                <span class="badge badge-verified">Verified</span>
+                            {% elif attempt.otp_code %}
+                                <span style="color: #9ca3af;">Pending</span>
+                            {% else %}
+                                <span style="color: #9ca3af;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attempt.is_blocked %}
+                                <span class="badge badge-blocked">Blocked</span>
+                            {% else %}
+                                <span style="color: #9ca3af;">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No login attempts recorded yet.</p>
+            <p>Try logging in to see the attempts here.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
