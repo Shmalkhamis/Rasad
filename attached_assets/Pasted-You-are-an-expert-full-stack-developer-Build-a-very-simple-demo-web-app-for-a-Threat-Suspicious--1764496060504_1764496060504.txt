@@ -1,0 +1,223 @@
+You are an expert full-stack developer.
+Build a very simple demo web app for a “Threat / Suspicious Behavior Detection System” that could be used in a government portal like Absher.
+
+Tech stack and setup:
+
+Use Python 3 with Flask.
+
+Use SQLite for storage (via SQLAlchemy or plain sqlite3).
+
+Project should run easily on Replit with a single main file (e.g. main.py) plus templates.
+
+Include clear instructions at the top of the file on how to run the app in Replit.
+
+Goal:
+Simulate a login system that detects 2–3 suspicious behaviors and triggers extra verification before allowing login.
+
+Core features:
+
+Simple users and logins
+
+Create a small in-memory seed of 1–2 demo users (e.g. username: “test_user”, password: “Password123”, phone: “+9665xxxxxxx”).
+
+Store users and login attempts in SQLite.
+
+Tables:
+
+users: id, username, password_hash, phone, last_device_id, last_location
+
+login_attempts: id, user_id, timestamp, device_id, location, ip_address, result (“success”/“failed”), is_suspicious (bool), suspicious_reason (text), is_blocked (bool)
+
+Passwords can be plain text or simply hashed for demo (no need for strong security).
+
+Suspicious behavior detection (MVP)
+Implement detection for these 3 behaviors:
+
+a) New device
+
+Input field: device_id in the login form (text field).
+
+If the user logs in successfully from a device_id that is different from last_device_id in the users table, mark this login as suspicious with reason “NEW_DEVICE”.
+
+b) New location
+
+Input field: location in the login form (text field, e.g. city or country).
+
+If location is different from the user’s last_location for a successful login, mark this login as suspicious with reason “NEW_LOCATION”.
+
+c) Multiple failed attempts
+
+Track failed attempts in login_attempts table.
+
+If there are 3 or more failed attempts for the same username within the last 10 minutes, mark the next login attempt as suspicious with reason “MULTIPLE_FAILED_ATTEMPTS”.
+
+Flow and verification logic
+
+Login flow:
+
+A simple HTML “Login” page at route GET /login
+
+Fields: username, password, device_id, location (string), and simulate ip_address from request.remote_addr or a dummy value.
+
+POST /login:
+
+Check username and password.
+
+Always record a row in login_attempts.
+
+If credentials are wrong:
+
+result = “failed”
+
+Check if multiple failed attempts threshold is hit.
+
+Show a simple message: “Invalid credentials” (no verification screen for failed logins).
+
+If credentials are correct:
+
+Run the suspicious checks:
+
+Is device_id new?
+
+Is location new?
+
+Have there been multiple failed attempts recently for this user?
+
+If no suspicious behavior:
+
+result = “success”
+
+is_suspicious = False
+
+Log the attempt and show a “Welcome, you are logged in” page.
+
+If suspicious:
+
+result = “success_but_needs_verification”
+
+is_suspicious = True and suspicious_reason set to one of the reasons.
+
+Do NOT log the user in yet.
+
+Redirect to a verification screen instead.
+
+Verification (Is this you? + OTP simulation):
+
+When a login is flagged as suspicious:
+
+Redirect to GET /verify/<login_attempt_id>
+
+Show a simple HTML page “We detected unusual activity” with:
+
+Suspicious reason displayed in human-readable form.
+
+NEW_DEVICE → “We detected a login from a new device.”
+
+NEW_LOCATION → “We detected a login from a new location.”
+
+MULTIPLE_FAILED_ATTEMPTS → “We detected multiple failed login attempts.”
+
+A question: “Is this you?”
+
+Two buttons:
+
+“Yes, this is me” → triggers OTP verification flow.
+
+“No, block this login” → blocks the login.
+
+OTP simulation:
+
+For demo purposes, DO NOT send real SMS.
+
+Generate a random 6-digit OTP and store it server-side:
+
+Either in the login_attempts table (otp_code, otp_verified boolean) or in a simple in-memory dictionary keyed by login_attempt_id.
+
+When the user chooses “Yes, this is me”:
+
+Show a screen that says something like “An OTP was sent to your phone (simulation)” and display the OTP on the page or in the server logs for demo.
+
+Provide an input field to enter the OTP.
+
+POST /verify_otp/<login_attempt_id>:
+
+If OTP matches:
+
+Mark otp_verified = True.
+
+Mark login_attempt as not blocked.
+
+Update user.last_device_id and user.last_location with the new values.
+
+Show a “Login approved – you are now logged in” page.
+
+If OTP is wrong:
+
+Show “Incorrect OTP. Try again.”
+
+Block login:
+
+If user clicks “No, block this login” on verification page:
+
+Mark login_attempt.is_blocked = True.
+
+Show “Login has been blocked. If this wasn’t you, please change your password.” message.
+
+Do NOT update last_device_id or last_location.
+
+Screens (HTML, simple)
+Use basic Flask templates (Jinja2):
+
+login.html
+
+username, password, device_id, location fields
+
+Submit button
+
+verify.html
+
+Message: “We detected unusual activity.”
+
+Show suspicious_reason in friendly text.
+
+Two buttons:
+
+“Yes, this is me” (link or form to /verify_otp_start/<login_attempt_id>)
+
+“No, block this login” (POST to /block_login/<login_attempt_id>)
+
+verify_otp.html
+
+Show simulated OTP on page (“For demo, your OTP is: 123456”).
+
+Input field: “Enter OTP”
+
+Submit to /verify_otp/<login_attempt_id>
+
+success.html
+
+Message: “You are logged in successfully.”
+
+blocked.html
+
+Message: “This login has been blocked.”
+
+Extra:
+
+Add very clear comments in the code explaining:
+
+Where suspicious checks happen.
+
+How each suspicious reason is decided.
+
+How OTP is generated and checked.
+
+Add a simple route GET /dashboard/logs that shows a basic table of the last 20 login_attempts (for demo & debugging).
+
+Make sure:
+
+The app runs in Replit with flask run or python main.py.
+
+The code is clean and readable.
+
+This is a demo system only: no need for production-grade security, but the logic for detecting suspicious behaviors must be clear and easy to understand.
