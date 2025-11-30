@@ -761,6 +761,157 @@ def dashboard_logs():
     return render_template('logs.html', login_attempts=login_attempts)
 
 
+@app.route('/dashboard/suspicious')
+def dashboard_suspicious():
+    """
+    SUSPICIOUS ACTIVITY SUMMARY + DASHBOARD
+    
+    Displays comprehensive analytics and statistics for suspicious login attempts:
+    - Summary cards with key metrics
+    - Charts for visual analysis (Chart.js)
+    - Filterable table of all suspicious attempts
+    - Timeline data for trend analysis
+    """
+    date_from = request.args.get('date_from', '')
+    date_to = request.args.get('date_to', '')
+    username_filter = request.args.get('username', '')
+    risk_level = request.args.get('risk_level', '')
+    verification_method = request.args.get('verification_method', '')
+    time_range = request.args.get('time_range', '7d')
+    
+    query = LoginAttempt.query.filter(LoginAttempt.is_suspicious == True)
+    
+    if date_from:
+        try:
+            from_date = datetime.strptime(date_from, '%Y-%m-%d')
+            query = query.filter(LoginAttempt.timestamp >= from_date)
+        except ValueError:
+            pass
+    
+    if date_to:
+        try:
+            to_date = datetime.strptime(date_to, '%Y-%m-%d') + timedelta(days=1)
+            query = query.filter(LoginAttempt.timestamp < to_date)
+        except ValueError:
+            pass
+    
+    if username_filter:
+        query = query.filter(LoginAttempt.username_attempted.ilike(f'%{username_filter}%'))
+    
+    if risk_level:
+        if risk_level == 'low':
+            query = query.filter(LoginAttempt.risk_score < 40)
+        elif risk_level == 'medium':
+            query = query.filter(LoginAttempt.risk_score >= 40, LoginAttempt.risk_score < 70)
+        elif risk_level == 'high':
+            query = query.filter(LoginAttempt.risk_score >= 70)
+    
+    if verification_method:
+        query = query.filter(LoginAttempt.verification_method == verification_method)
+    
+    suspicious_attempts = query.order_by(LoginAttempt.timestamp.desc()).all()
+    
+    all_suspicious = LoginAttempt.query.filter(LoginAttempt.is_suspicious == True).all()
+    
+    total_suspicious = len(all_suspicious)
+    total_blocked = sum(1 for a in all_suspicious if a.is_blocked)
+    total_verified = sum(1 for a in all_suspicious if a.otp_verified or (a.verification_method in ('otp', 'nafath') and a.result == 'success'))
+    high_risk_count = sum(1 for a in all_suspicious if (a.risk_score or 0) >= 70)
+    
+    avg_risk_score = 0
+    avg_anomaly_score = 0
+    if all_suspicious:
+        avg_risk_score = round(sum(a.risk_score or 0 for a in all_suspicious) / len(all_suspicious), 1)
+        avg_anomaly_score = round(sum(a.anomaly_score or 0 for a in all_suspicious) / len(all_suspicious), 1)
+    
+    suspicious_reasons_count = {}
+    anomaly_reasons_count = {}
+    ai_recommendations_count = {'ALLOW': 0, 'REVIEW': 0, 'BLOCK': 0}
+    
+    for attempt in all_suspicious:
+        if attempt.suspicious_reason:
+            reasons = attempt.suspicious_reason.split(',')
+            for reason in reasons:
+                reason = reason.strip()
+                suspicious_reasons_count[reason] = suspicious_reasons_count.get(reason, 0) + 1
+        
+        if attempt.anomaly_reasons:
+            reasons = attempt.anomaly_reasons.split(',')
+            for reason in reasons:
+                reason = reason.strip()
+                anomaly_reasons_count[reason] = anomaly_reasons_count.get(reason, 0) + 1
+        
+        rec = attempt.ai_recommendation or 'ALLOW'
+        if rec in ai_recommendations_count:
+            ai_recommendations_count[rec] += 1
+    
+    if time_range == '24h':
+        time_cutoff = datetime.utcnow() - timedelta(hours=24)
+    else:
+        time_cutoff = datetime.utcnow() - timedelta(days=7)
+    
+    timeline_attempts = LoginAttempt.query.filter(
+        LoginAttempt.is_suspicious == True,
+        LoginAttempt.timestamp >= time_cutoff
+    ).order_by(LoginAttempt.timestamp.asc()).all()
+    
+    timeline_data = {}
+    for attempt in timeline_attempts:
+        if time_range == '24h':
+            key = attempt.timestamp.strftime('%Y-%m-%d %H:00')
+        else:
+            key = attempt.timestamp.strftime('%Y-%m-%d')
+        timeline_data[key] = timeline_data.get(key, 0) + 1
+    
+    if time_range == '24h':
+        now = datetime.utcnow()
+        for i in range(24):
+            hour_start = now - timedelta(hours=i)
+            key = hour_start.strftime('%Y-%m-%d %H:00')
+            if key not in timeline_data:
+                timeline_data[key] = 0
+        timeline_data = dict(sorted(timeline_data.items()))
+    else:
+        now = datetime.utcnow()
+        for i in range(7):
+            day = now - timedelta(days=i)
+            key = day.strftime('%Y-%m-%d')
+            if key not in timeline_data:
+                timeline_data[key] = 0
+        timeline_data = dict(sorted(timeline_data.items()))
+    
+    timeline_labels = list(timeline_data.keys())
+    timeline_values = list(timeline_data.values())
+    
+    suspicious_reasons_labels = list(suspicious_reasons_count.keys()) if suspicious_reasons_count else []
+    suspicious_reasons_values = list(suspicious_reasons_count.values()) if suspicious_reasons_count else []
+    
+    most_common_reason = suspicious_reasons_labels[0] if suspicious_reasons_labels else None
+    
+    return render_template('suspicious_dashboard.html',
+                          suspicious_attempts=suspicious_attempts,
+                          total_suspicious=total_suspicious,
+                          total_blocked=total_blocked,
+                          total_verified=total_verified,
+                          high_risk_count=high_risk_count,
+                          avg_risk_score=avg_risk_score,
+                          avg_anomaly_score=avg_anomaly_score,
+                          suspicious_reasons_count=suspicious_reasons_count,
+                          anomaly_reasons_count=anomaly_reasons_count,
+                          ai_recommendations_count=ai_recommendations_count,
+                          timeline_labels=timeline_labels,
+                          timeline_values=timeline_values,
+                          suspicious_reasons_labels=suspicious_reasons_labels,
+                          suspicious_reasons_values=suspicious_reasons_values,
+                          most_common_reason=most_common_reason,
+                          date_from=date_from,
+                          date_to=date_to,
+                          username_filter=username_filter,
+                          risk_level=risk_level,
+                          verification_method=verification_method,
+                          time_range=time_range)
+
+
 @app.route('/logout')
 def logout():
     """Clear session and redirect to login"""

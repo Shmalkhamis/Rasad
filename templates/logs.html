@@ -281,6 +281,7 @@
         <nav class="header-nav">
             <a href="{{ url_for('login') }}">{% if is_rtl %}الدخول{% else %}Login{% endif %}</a>
             <a href="{{ url_for('dashboard_logs') }}">{% if is_rtl %}تحديث{% else %}Refresh{% endif %}</a>
+            <a href="{{ url_for('dashboard_suspicious') }}">{% if is_rtl %}لوحة التهديدات{% else %}Threat Dashboard{% endif %}</a>
         </nav>
     </header>
     

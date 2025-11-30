@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if is_rtl %}رصد - لوحة التهديدات{% else %}Rased - Threat Dashboard{% endif %}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
+            --rased-green-light: #E8F5EE;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
+        }
+        .header {
+            background: var(--rased-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--rased-green);
+            font-size: 14px;
+        }
+        .header-nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.1);
+            transition: background 0.2s;
+        }
+        .header-nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .header-nav a.active {
+            background: rgba(255,255,255,0.3);
+        }
+        .main-content {
+            padding: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .page-title {
+            color: var(--text-dark);
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .page-subtitle {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .summary-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 200px;
+            max-width: 400px;
+        }
+        .summary-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .summary-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .summary-card-icon.suspicious { background: #FEF3C7; }
+        .summary-card-icon.blocked { background: #FEE2E2; }
+        .summary-card-icon.verified { background: #D1FAE5; }
+        .summary-card-icon.high-risk { background: #FECACA; }
+        .summary-card-title {
+            color: var(--text-gray);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .summary-card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .summary-card-value.suspicious { color: #B45309; }
+        .summary-card-value.blocked { color: #DC2626; }
+        .summary-card-value.verified { color: #059669; }
+        .summary-card-value.high-risk { color: #991B1B; }
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 180px;
+        }
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .charts-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 300px;
+        }
+        .chart-card-title {
+            color: var(--text-dark);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+        .filters-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+        .filters-title {
+            color: var(--text-dark);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .filters-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .filter-group label {
+            display: block;
+            color: var(--text-gray);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--rased-green);
+        }
+        .btn-filter {
+            padding: 10px 24px;
+            background: var(--rased-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-filter:hover {
+            background: var(--rased-green-dark);
+        }
+        .btn-reset {
+            padding: 10px 24px;
+            background: #f1f5f9;
+            color: var(--text-gray);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+        .btn-reset:hover {
+            background: #e2e8f0;
+        }
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .table-title {
+            color: var(--text-dark);
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 14px 12px;
+            text-align: {{ 'right' if is_rtl else 'left' }};
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background: #f8fafc;
+            color: var(--text-gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        tr:hover {
+            background: #f8fafc;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-success { background: var(--rased-green-light); color: var(--rased-green); }
+        .badge-failed { background: #FEE2E2; color: #DC2626; }
+        .badge-pending { background: #FEF3C7; color: #B45309; }
+        .badge-blocked { background: #FECACA; color: #991B1B; }
+        .badge-verified { background: #DBEAFE; color: #1E40AF; }
+        .badge-otp { background: #E0E7FF; color: #3730A3; }
+        .badge-nafath { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); color: white; }
+        .badge-allow { background: #D1FAE5; color: #065F46; }
+        .badge-review { background: #FEF3C7; color: #92400E; }
+        .badge-block { background: #FEE2E2; color: #991B1B; }
+        .risk-score {
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .risk-score.low { color: #059669; }
+        .risk-score.medium { color: #D97706; }
+        .risk-score.high { color: #DC2626; }
+        .risk-bar {
+            width: 50px;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            display: inline-block;
+            margin-{{ 'right' if is_rtl else 'left' }}: 6px;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+        .risk-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+        .risk-bar-fill.low { background: #22c55e; }
+        .risk-bar-fill.medium { background: #f59e0b; }
+        .risk-bar-fill.high { background: #ef4444; }
+        .device-id {
+            font-family: monospace;
+            font-size: 11px;
+            direction: ltr;
+            display: inline-block;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .reason-code {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            direction: ltr;
+            display: inline-block;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-gray);
+        }
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .time-range-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .time-range-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: white;
+            color: var(--text-gray);
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .time-range-btn:hover {
+            border-color: var(--rased-green);
+            color: var(--rased-green);
+        }
+        .time-range-btn.active {
+            background: var(--rased-green);
+            color: white;
+            border-color: var(--rased-green);
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+            }
+            .summary-cards {
+                flex-direction: column;
+            }
+            .summary-card {
+                max-width: none;
+            }
+            .charts-row {
+                flex-direction: column;
+            }
+            .chart-card {
+                min-width: auto;
+            }
+            .filters-form {
+                flex-direction: column;
+            }
+            .filter-group {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">R</div>
+            <span>Rased</span>
+        </div>
+        <nav class="header-nav">
+            <a href="{{ url_for('login') }}">{% if is_rtl %}الدخول{% else %}Login{% endif %}</a>
+            <a href="{{ url_for('dashboard_logs') }}">{% if is_rtl %}السجل{% else %}Logs{% endif %}</a>
+            <a href="{{ url_for('dashboard_suspicious') }}" class="active">{% if is_rtl %}لوحة التهديدات{% else %}Threat Dashboard{% endif %}</a>
+            <a href="{{ url_for('toggle_language') }}">{% if is_rtl %}EN{% else %}ع{% endif %}</a>
+        </nav>
+    </header>
+    
+    <main class="main-content">
+        <h1 class="page-title">{% if is_rtl %}لوحة ملخص النشاط المشبوه{% else %}Suspicious Activity Summary{% endif %}</h1>
+        <p class="page-subtitle">{% if is_rtl %}تحليل شامل لمحاولات الدخول المشبوهة واكتشاف التهديدات{% else %}Comprehensive analysis of suspicious login attempts and threat detection{% endif %}</p>
+        
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-icon suspicious">&#9888;</div>
+                    <span class="summary-card-title">{% if is_rtl %}المحاولات المشبوهة{% else %}Suspicious Attempts{% endif %}</span>
+                </div>
+                <div class="summary-card-value suspicious">{{ total_suspicious }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-icon blocked">&#128683;</div>
+                    <span class="summary-card-title">{% if is_rtl %}محظور بواسطة رصد{% else %}Blocked by Rased{% endif %}</span>
+                </div>
+                <div class="summary-card-value blocked">{{ total_blocked }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-icon verified">&#9989;</div>
+                    <span class="summary-card-title">{% if is_rtl %}نشاط موثق{% else %}Verified Activity{% endif %}</span>
+                </div>
+                <div class="summary-card-value verified">{{ total_verified }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-icon high-risk">&#128293;</div>
+                    <span class="summary-card-title">{% if is_rtl %}محاولات عالية الخطورة{% else %}High-Risk Attempts{% endif %} (&#8805;70)</span>
+                </div>
+                <div class="summary-card-value high-risk">{{ high_risk_count }}</div>
+            </div>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">{% if is_rtl %}متوسط درجة الخطورة{% else %}Avg Risk Score{% endif %}</div>
+                <div class="stat-value">{{ avg_risk_score }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">{% if is_rtl %}متوسط درجة الشذوذ{% else %}Avg Anomaly Score{% endif %}</div>
+                <div class="stat-value">{{ avg_anomaly_score }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">{% if is_rtl %}أكثر سبب شيوعاً{% else %}Most Common Reason{% endif %}</div>
+                <div class="stat-value" style="font-size: 16px;">
+                    {{ most_common_reason if most_common_reason else (is_rtl and 'لا يوجد' or 'N/A') }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3 class="chart-card-title">{% if is_rtl %}أسباب النشاط المشبوه{% else %}Suspicious Reasons{% endif %}</h3>
+                <div class="chart-container">
+                    <canvas id="reasonsChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3 class="chart-card-title">{% if is_rtl %}توصيات الذكاء الاصطناعي{% else %}AI Recommendations{% endif %}</h3>
+                <div class="chart-container">
+                    <canvas id="recommendationsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <h3 class="chart-card-title" style="margin-bottom: 0;">{% if is_rtl %}الجدول الزمني للمحاولات المشبوهة{% else %}Suspicious Attempts Timeline{% endif %}</h3>
+                <div class="time-range-toggle">
+                    <a href="{{ url_for('dashboard_suspicious', time_range='24h', date_from=date_from, date_to=date_to, username=username_filter, risk_level=risk_level, verification_method=verification_method) }}" class="time-range-btn {{ 'active' if time_range == '24h' else '' }}">{% if is_rtl %}آخر 24 ساعة{% else %}Last 24h{% endif %}</a>
+                    <a href="{{ url_for('dashboard_suspicious', time_range='7d', date_from=date_from, date_to=date_to, username=username_filter, risk_level=risk_level, verification_method=verification_method) }}" class="time-range-btn {{ 'active' if time_range == '7d' else '' }}">{% if is_rtl %}آخر 7 أيام{% else %}Last 7 Days{% endif %}</a>
+                </div>
+            </div>
+            <div class="chart-container" style="height: 200px; margin-top: 16px;">
+                <canvas id="timelineChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="filters-card">
+            <h3 class="filters-title">{% if is_rtl %}تصفية النتائج{% else %}Filter Results{% endif %}</h3>
+            <form method="GET" action="{{ url_for('dashboard_suspicious') }}" class="filters-form">
+                <input type="hidden" name="time_range" value="{{ time_range }}">
+                <div class="filter-group">
+                    <label>{% if is_rtl %}من تاريخ{% else %}From Date{% endif %}</label>
+                    <input type="date" name="date_from" value="{{ date_from }}">
+                </div>
+                <div class="filter-group">
+                    <label>{% if is_rtl %}إلى تاريخ{% else %}To Date{% endif %}</label>
+                    <input type="date" name="date_to" value="{{ date_to }}">
+                </div>
+                <div class="filter-group">
+                    <label>{% if is_rtl %}اسم المستخدم{% else %}Username{% endif %}</label>
+                    <input type="text" name="username" value="{{ username_filter }}" placeholder="{% if is_rtl %}بحث...{% else %}Search...{% endif %}">
+                </div>
+                <div class="filter-group">
+                    <label>{% if is_rtl %}مستوى الخطورة{% else %}Risk Level{% endif %}</label>
+                    <select name="risk_level">
+                        <option value="">{% if is_rtl %}الكل{% else %}All{% endif %}</option>
+                        <option value="low" {{ 'selected' if risk_level == 'low' else '' }}>{% if is_rtl %}منخفض{% else %}Low{% endif %} (&lt;40)</option>
+                        <option value="medium" {{ 'selected' if risk_level == 'medium' else '' }}>{% if is_rtl %}متوسط{% else %}Medium{% endif %} (40-69)</option>
+                        <option value="high" {{ 'selected' if risk_level == 'high' else '' }}>{% if is_rtl %}عالي{% else %}High{% endif %} (&#8805;70)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>{% if is_rtl %}طريقة التحقق{% else %}Verification Method{% endif %}</label>
+                    <select name="verification_method">
+                        <option value="">{% if is_rtl %}الكل{% else %}All{% endif %}</option>
+                        <option value="otp" {{ 'selected' if verification_method == 'otp' else '' }}>OTP</option>
+                        <option value="nafath" {{ 'selected' if verification_method == 'nafath' else '' }}>{% if is_rtl %}نفاذ{% else %}Nafath{% endif %}</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-filter">{% if is_rtl %}تطبيق{% else %}Apply{% endif %}</button>
+                <a href="{{ url_for('dashboard_suspicious') }}" class="btn-reset">{% if is_rtl %}إعادة تعيين{% else %}Reset{% endif %}</a>
+            </form>
+        </div>
+        
+        <div class="table-card">
+            <div class="table-header">
+                <h2 class="table-title">{% if is_rtl %}محاولات الدخول المشبوهة{% else %}Suspicious Login Attempts{% endif %}</h2>
+            </div>
+            {% if suspicious_attempts %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>{% if is_rtl %}المستخدم{% else %}Username{% endif %}</th>
+                            <th>{% if is_rtl %}الوقت{% else %}Timestamp{% endif %}</th>
+                            <th>{% if is_rtl %}الجهاز{% else %}Device ID{% endif %}</th>
+                            <th>{% if is_rtl %}الموقع{% else %}Location{% endif %}</th>
+                            <th>{% if is_rtl %}درجة الخطورة{% else %}Risk Score{% endif %}</th>
+                            <th>{% if is_rtl %}درجة الشذوذ{% else %}Anomaly Score{% endif %}</th>
+                            <th>{% if is_rtl %}توصية AI{% else %}AI Rec.{% endif %}</th>
+                            <th>{% if is_rtl %}طريقة التحقق{% else %}Method{% endif %}</th>
+                            <th>{% if is_rtl %}الحالة{% else %}Status{% endif %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in suspicious_attempts %}
+                        <tr>
+                            <td>{{ attempt.id }}</td>
+                            <td>{{ attempt.username_attempted or '-' }}</td>
+                            <td style="direction: ltr; text-align: {{ 'right' if is_rtl else 'left' }};">{{ attempt.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><span class="device-id">{{ attempt.device_id[:10] if attempt.device_id else '-' }}...</span></td>
+                            <td style="direction: ltr; text-align: {{ 'right' if is_rtl else 'left' }};">{{ attempt.location or '-' }}</td>
+                            <td>
+                                {% set score = attempt.risk_score or 0 %}
+                                {% set risk_class = 'high' if score >= 70 else ('medium' if score >= 40 else 'low') %}
+                                <span class="risk-score {{ risk_class }}">{{ score }}</span>
+                                <div class="risk-bar">
+                                    <div class="risk-bar-fill {{ risk_class }}" style="width: {{ score }}%;"></div>
+                                </div>
+                            </td>
+                            <td>
+                                {% set ascore = attempt.anomaly_score or 0 %}
+                                {% set anomaly_class = 'high' if ascore >= 70 else ('medium' if ascore >= 40 else 'low') %}
+                                <span class="risk-score {{ anomaly_class }}">{{ ascore }}</span>
+                                <div class="risk-bar">
+                                    <div class="risk-bar-fill {{ anomaly_class }}" style="width: {{ ascore }}%;"></div>
+                                </div>
+                            </td>
+                            <td>
+                                {% set rec = attempt.ai_recommendation or 'ALLOW' %}
+                                {% if rec == 'BLOCK' %}
+                                    <span class="badge badge-block">{% if is_rtl %}حظر{% else %}BLOCK{% endif %}</span>
+                                {% elif rec == 'REVIEW' %}
+                                    <span class="badge badge-review">{% if is_rtl %}مراجعة{% else %}REVIEW{% endif %}</span>
+                                {% else %}
+                                    <span class="badge badge-allow">{% if is_rtl %}سماح{% else %}ALLOW{% endif %}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.verification_method == 'nafath' %}
+                                    <span class="badge badge-nafath">{% if is_rtl %}نفاذ{% else %}Nafath{% endif %}</span>
+                                {% elif attempt.verification_method == 'otp' %}
+                                    <span class="badge badge-otp">OTP</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.is_blocked %}
+                                    <span class="badge badge-blocked">{% if is_rtl %}محظور{% else %}Blocked{% endif %}</span>
+                                {% elif attempt.otp_verified %}
+                                    <span class="badge badge-verified">{% if is_rtl %}موثق{% else %}Verified{% endif %}</span>
+                                {% else %}
+                                    <span class="badge badge-pending">{% if is_rtl %}معلق{% else %}Pending{% endif %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>{% if is_rtl %}لا توجد محاولات مشبوهة{% else %}No suspicious attempts found{% endif %}</p>
+                <p>{% if is_rtl %}جرب تغيير معايير البحث{% else %}Try adjusting your filters{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+    
+    <script>
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif";
+        
+        const reasonsCtx = document.getElementById('reasonsChart').getContext('2d');
+        new Chart(reasonsCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ suspicious_reasons_labels | tojson }},
+                datasets: [{
+                    label: '{{ "العدد" if is_rtl else "Count" }}',
+                    data: {{ suspicious_reasons_values | tojson }},
+                    backgroundColor: [
+                        'rgba(234, 179, 8, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(168, 85, 247, 0.8)',
+                        'rgba(59, 130, 246, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(234, 179, 8, 1)',
+                        'rgba(239, 68, 68, 1)',
+                        'rgba(168, 85, 247, 1)',
+                        'rgba(59, 130, 246, 1)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+        
+        const recCtx = document.getElementById('recommendationsChart').getContext('2d');
+        new Chart(recCtx, {
+            type: 'pie',
+            data: {
+                labels: ['{{ "سماح" if is_rtl else "ALLOW" }}', '{{ "مراجعة" if is_rtl else "REVIEW" }}', '{{ "حظر" if is_rtl else "BLOCK" }}'],
+                datasets: [{
+                    data: [{{ ai_recommendations_count['ALLOW'] }}, {{ ai_recommendations_count['REVIEW'] }}, {{ ai_recommendations_count['BLOCK'] }}],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(245, 158, 11, 1)',
+                        'rgba(239, 68, 68, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: '{{ "right" if not is_rtl else "left" }}'
+                    }
+                }
+            }
+        });
+        
+        const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+        new Chart(timelineCtx, {
+            type: 'line',
+            data: {
+                labels: {{ timeline_labels | tojson }},
+                datasets: [{
+                    label: '{{ "المحاولات المشبوهة" if is_rtl else "Suspicious Attempts" }}',
+                    data: {{ timeline_values | tojson }},
+                    fill: true,
+                    backgroundColor: 'rgba(12, 156, 87, 0.1)',
+                    borderColor: 'rgba(12, 156, 87, 1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    pointBackgroundColor: 'rgba(12, 156, 87, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
