@@ -160,15 +160,6 @@
         .btn-reject:hover {
             background: #B91C1C;
         }
-        .demo-note {
-            margin-top: 24px;
-            padding: 12px;
-            background: #FEF3C7;
-            border-radius: 8px;
-            font-size: 12px;
-            color: #92400E;
-            border: 1px solid #FCD34D;
-        }
         .back-link {
             display: inline-block;
             margin-top: 20px;
@@ -215,23 +206,15 @@
             <div class="button-group">
                 <form action="{{ url_for('nafath_confirm', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 140px;">
                     <button type="submit" class="btn btn-approve" style="width: 100%;">
-                        {% if is_rtl %}محاكاة الموافقة{% else %}Simulate Approval{% endif %}
+                        {% if is_rtl %}الموافقة على الطلب{% else %}Approve Request{% endif %}
                     </button>
                 </form>
                 
                 <form action="{{ url_for('nafath_reject', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 140px;">
                     <button type="submit" class="btn btn-reject" style="width: 100%;">
-                        {% if is_rtl %}محاكاة الرفض{% else %}Simulate Rejection{% endif %}
+                        {% if is_rtl %}رفض الطلب{% else %}Reject Request{% endif %}
                     </button>
                 </form>
-            </div>
-            
-            <div class="demo-note">
-                {% if is_rtl %}
-                &#9888; هذه محاكاة للعرض التوضيحي فقط. في التطبيق الحقيقي، سيتم إرسال الطلب إلى تطبيق نفاذ على جهازك المحمول.
-                {% else %}
-                &#9888; This is a demo simulation only. In a real application, the request would be sent to the Nafath app on your mobile device.
-                {% endif %}
             </div>
             
             <a href="{{ url_for('verify', login_attempt_id=login_attempt.id) }}" class="back-link">

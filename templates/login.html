@@ -154,30 +154,6 @@
             color: #DC2626;
             border: 1px solid #FECACA;
         }
-        .demo-info {
-            margin-top: 24px;
-            padding: 16px;
-            background: #f8fafc;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-        .demo-info h3 {
-            color: var(--text-dark);
-            font-size: 14px;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-        .demo-info p {
-            color: var(--text-gray);
-            font-size: 13px;
-            margin-bottom: 4px;
-        }
-        .demo-info code {
-            background: #e2e8f0;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: monospace;
-        }
         .security-note {
             margin-top: 16px;
             padding: 12px 16px;
@@ -244,11 +220,6 @@
                 <button type="submit" class="btn-primary">{% if is_rtl %}دخول{% else %}Login{% endif %}</button>
             </form>
             
-            <div class="demo-info">
-                <h3>{% if is_rtl %}بيانات الدخول التجريبية{% else %}Demo Credentials{% endif %}</h3>
-                <p><code>test_user</code> / <code>Password123</code></p>
-                <p><code>admin_user</code> / <code>Admin456</code></p>
-            </div>
             
             <div class="security-note">
                 <p>{% if is_rtl %}يتم التحقق من هوية الجهاز والموقع تلقائياً لحماية حسابك{% else %}Your device ID and location are automatically captured to detect suspicious login attempts.{% endif %}</p>

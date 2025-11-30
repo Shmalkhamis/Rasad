@@ -141,10 +141,17 @@ The interface follows the Absher government portal style:
 
 ## Recent Changes
 
+- 2025-11-30: Made UI Production-Ready
+  - Removed all simulation/demo language from templates
+  - Nafath buttons now show "Approve Request" / "Reject Request" (production labels)
+  - OTP page no longer displays the code, shows "sent to registered mobile" message
+  - Removed demo credentials from login page
+  - All pages now look like real government identity verification flows
+
 - 2025-11-30: Added Nafath Verification Method
   - New verification_method field in login_attempts (otp/nafath/null)
   - Nafath button on verification page with bilingual support
-  - nafath.html simulation page with approve/reject buttons
+  - nafath.html with approve/reject buttons
   - nafath_rejected.html for rejected login requests
   - Logs dashboard shows verification method column (OTP/Nafath badges)
   - Routes: /nafath_start, /nafath_confirm, /nafath_reject

@@ -87,27 +87,12 @@
         .info-text {
             color: var(--text-gray);
             font-size: 14px;
-            margin-bottom: 20px;
-        }
-        .otp-display {
-            background: var(--rased-green-light);
-            border: 2px dashed var(--rased-green);
-            padding: 20px;
-            border-radius: 8px;
             margin-bottom: 24px;
-        }
-        .otp-display p {
-            color: var(--rased-green-dark);
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-        .otp-code {
-            font-size: 32px;
-            font-weight: 700;
-            color: var(--rased-green);
-            letter-spacing: 8px;
-            font-family: monospace;
-            direction: ltr;
+            padding: 20px;
+            background: var(--rased-green-light);
+            border-radius: 12px;
+            border: 1px solid #c8e6d5;
+            line-height: 1.8;
         }
         .form-group {
             margin-bottom: 20px;
@@ -188,14 +173,14 @@
             <div class="phone-icon">&#128241;</div>
             <h1>{% if is_rtl %}التحقق من هويتك{% else %}Verify Your Identity{% endif %}</h1>
             
-            <p class="info-text">
-                {% if is_rtl %}تم إرسال رمز التحقق إلى هاتفك{% else %}OTP sent to your phone{% endif %} {{ phone }}<br>
-                <small>{% if is_rtl %}(هذا عرض توضيحي - الرمز معروض أدناه){% else %}(Demo - OTP is shown below){% endif %}</small>
-            </p>
-            
-            <div class="otp-display">
-                <p>{% if is_rtl %}رمز التحقق:{% else %}Your OTP:{% endif %}</p>
-                <div class="otp-code">{{ login_attempt.otp_code }}</div>
+            <div class="info-text">
+                {% if is_rtl %}
+                تم إرسال رمز التحقق إلى رقم الهاتف المسجل<br>
+                <strong style="direction: ltr; display: inline-block;">{{ phone }}</strong>
+                {% else %}
+                A one-time code has been sent to your registered mobile number<br>
+                <strong style="direction: ltr; display: inline-block;">{{ phone }}</strong>
+                {% endif %}
             </div>
             
             {% with messages = get_flashed_messages(with_categories=true) %}
