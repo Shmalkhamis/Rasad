@@ -98,6 +98,7 @@ class LoginAttempt(db.Model):
     - otp_verified: True if the OTP was correctly entered
     - risk_score: AI risk score (0-100)
     - ai_recommendation: AI recommendation (ALLOW, REVIEW, BLOCK)
+    - verification_method: "otp", "nafath", or null (for non-suspicious logins)
     """
     __tablename__ = 'login_attempts'
     
@@ -116,6 +117,7 @@ class LoginAttempt(db.Model):
     username_attempted = db.Column(db.String(80), nullable=True)
     risk_score = db.Column(db.Integer, default=0)
     ai_recommendation = db.Column(db.String(20), default='ALLOW')
+    verification_method = db.Column(db.String(20), nullable=True)
 
 
 # ============================================================
@@ -443,12 +445,15 @@ def verify_otp_start(login_attempt_id):
     OTP START ROUTE
     
     Called when user clicks "Yes, this is me" on the verification page.
-    Redirects to the OTP entry page.
+    Sets verification_method to 'otp' and redirects to the OTP entry page.
     """
     login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
     
     if login_attempt.is_blocked:
         return redirect(url_for('blocked'))
+    
+    login_attempt.verification_method = 'otp'
+    db.session.commit()
     
     return redirect(url_for('verify_otp_page', login_attempt_id=login_attempt_id))
 
@@ -520,6 +525,89 @@ def block_login(login_attempt_id):
     db.session.commit()
     
     return redirect(url_for('blocked'))
+
+
+# ============================================================
+# NAFATH VERIFICATION ROUTES
+# ============================================================
+
+@app.route('/nafath_start/<int:login_attempt_id>')
+def nafath_start(login_attempt_id):
+    """
+    NAFATH START ROUTE
+    
+    Shows a simulated Nafath verification page.
+    User can approve or reject the login request.
+    Only allows suspicious login attempts that need verification.
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    if login_attempt.is_blocked:
+        return redirect(url_for('blocked'))
+    
+    if login_attempt.otp_verified:
+        return redirect(url_for('success'))
+    
+    if not login_attempt.is_suspicious and login_attempt.result != 'success_but_needs_verification':
+        return redirect(url_for('login'))
+    
+    login_attempt.verification_method = 'nafath'
+    db.session.commit()
+    
+    user = User.query.get(login_attempt.user_id)
+    
+    return render_template('nafath.html',
+                          login_attempt=login_attempt,
+                          username=user.username if user else 'Unknown')
+
+
+@app.route('/nafath_confirm/<int:login_attempt_id>', methods=['POST'])
+def nafath_confirm(login_attempt_id):
+    """
+    NAFATH CONFIRM ROUTE
+    
+    Called when user approves the login via Nafath.
+    Treats this as successful verification (similar to correct OTP).
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    if login_attempt.is_blocked:
+        return redirect(url_for('blocked'))
+    
+    login_attempt.otp_verified = True
+    login_attempt.is_blocked = False
+    login_attempt.result = 'success'
+    login_attempt.verification_method = 'nafath'
+    
+    user = User.query.get(login_attempt.user_id)
+    if user:
+        user.last_device_id = login_attempt.device_id
+        user.last_location = login_attempt.location
+    
+    db.session.commit()
+    
+    session['user_id'] = user.id if user else None
+    session['username'] = user.username if user else 'User'
+    
+    return redirect(url_for('login_approved'))
+
+
+@app.route('/nafath_reject/<int:login_attempt_id>', methods=['POST'])
+def nafath_reject(login_attempt_id):
+    """
+    NAFATH REJECT ROUTE
+    
+    Called when user rejects the login via Nafath.
+    Marks the login attempt as blocked.
+    """
+    login_attempt = LoginAttempt.query.get_or_404(login_attempt_id)
+    
+    login_attempt.is_blocked = True
+    login_attempt.result = 'blocked'
+    login_attempt.verification_method = 'nafath'
+    db.session.commit()
+    
+    return render_template('nafath_rejected.html')
 
 
 @app.route('/success')

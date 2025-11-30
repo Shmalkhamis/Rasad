@@ -9,6 +9,12 @@ This system demonstrates how to detect and handle suspicious login attempts by m
 2. **New Location** - Login from a different IP address
 3. **Multiple Failed Attempts** - 3+ failed logins in the last 10 minutes
 
+## Verification Methods
+
+When suspicious activity is detected, users can verify their identity via:
+1. **OTP Verification** - Traditional one-time password sent to phone
+2. **Nafath (نفاذ)** - Simulated Saudi government unified authentication
+
 ## How to Run
 
 Click the **Run** button or execute in the Shell:
@@ -101,6 +107,9 @@ Since location is based on IP address, this triggers when:
 | `/toggle_language` | GET | Switch between Arabic/English |
 | `/verify/<id>` | GET | Suspicious activity verification with AI panel |
 | `/verify_otp/<id>` | GET/POST | OTP verification |
+| `/nafath_start/<id>` | GET | Nafath verification simulation page |
+| `/nafath_confirm/<id>` | POST | Approve login via Nafath |
+| `/nafath_reject/<id>` | POST | Reject login via Nafath |
 | `/block_login/<id>` | POST | Block suspicious login |
 | `/success` | GET | Normal login success page |
 | `/login_approved` | GET | OTP-verified success page |
@@ -118,6 +127,7 @@ Since location is based on IP address, this triggers when:
 - `result`, `is_suspicious`, `suspicious_reason`, `is_blocked`
 - `otp_code`, `otp_verified`, `username_attempted`
 - `risk_score` (0-100), `ai_recommendation` (ALLOW/REVIEW/BLOCK)
+- `verification_method` (otp/nafath/null)
 
 ## UI Design
 
@@ -130,6 +140,14 @@ The interface follows the Absher government portal style:
 - **AI Panel**: Dark gradient panel with risk score visualization and recommendation badges
 
 ## Recent Changes
+
+- 2025-11-30: Added Nafath Verification Method
+  - New verification_method field in login_attempts (otp/nafath/null)
+  - Nafath button on verification page with bilingual support
+  - nafath.html simulation page with approve/reject buttons
+  - nafath_rejected.html for rejected login requests
+  - Logs dashboard shows verification method column (OTP/Nafath badges)
+  - Routes: /nafath_start, /nafath_confirm, /nafath_reject
 
 - 2025-11-30: Added AI Risk Engine
   - Risk score calculation (NEW_DEVICE +40, NEW_LOCATION +40, MULTIPLE_FAILED +20)

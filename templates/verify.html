@@ -228,6 +228,37 @@
         .btn-block:hover {
             background: #B91C1C;
         }
+        .btn-nafath {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-nafath:hover {
+            background: linear-gradient(135deg, #162d4a 0%, #234a6f 100%);
+        }
+        .nafath-subtitle {
+            font-size: 11px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            gap: 16px;
+        }
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+        .divider-text {
+            color: var(--text-gray);
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -284,13 +315,24 @@
             
             <div class="button-group">
                 <form action="{{ url_for('verify_otp_start', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 160px;">
-                    <button type="submit" class="btn btn-confirm" style="width: 100%;">{% if is_rtl %}نعم، هذا أنا{% else %}Yes, this is me{% endif %}</button>
+                    <button type="submit" class="btn btn-confirm" style="width: 100%;">{% if is_rtl %}نعم، هذا أنا (رمز OTP){% else %}Yes, this is me (OTP){% endif %}</button>
                 </form>
                 
                 <form action="{{ url_for('block_login', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 160px;">
                     <button type="submit" class="btn btn-block" style="width: 100%;">{% if is_rtl %}لا، حظر هذا الدخول{% else %}No, block this login{% endif %}</button>
                 </form>
             </div>
+            
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">{% if is_rtl %}أو{% else %}or{% endif %}</span>
+                <div class="divider-line"></div>
+            </div>
+            
+            <a href="{{ url_for('nafath_start', login_attempt_id=login_attempt.id) }}" class="btn btn-nafath" style="text-decoration: none; width: 100%; padding: 16px 20px;">
+                <span>{% if is_rtl %}التحقق عبر نفاذ{% else %}Verify via Nafath{% endif %}</span>
+                <span class="nafath-subtitle">{% if is_rtl %}التحقق الحكومي الموحد (نفاذ){% else %}Unified government access (Nafath) - simulated{% endif %}</span>
+            </a>
         </div>
     </main>
 </body>

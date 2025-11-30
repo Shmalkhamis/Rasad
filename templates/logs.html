@@ -146,6 +146,14 @@
             background: #DBEAFE;
             color: #1E40AF;
         }
+        .badge-otp {
+            background: #E0E7FF;
+            color: #3730A3;
+        }
+        .badge-nafath {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
         .badge-allow {
             background: #D1FAE5;
             color: #065F46;
@@ -243,7 +251,8 @@
                             <th>{% if is_rtl %}درجة الخطورة{% else %}Risk Score{% endif %}</th>
                             <th>{% if is_rtl %}توصية AI{% else %}AI Rec.{% endif %}</th>
                             <th>{% if is_rtl %}السبب{% else %}Reason{% endif %}</th>
-                            <th>OTP</th>
+                            <th>{% if is_rtl %}طريقة التحقق{% else %}Method{% endif %}</th>
+                            <th>{% if is_rtl %}تم التحقق{% else %}Verified{% endif %}</th>
                             <th>{% if is_rtl %}محظور{% else %}Blocked{% endif %}</th>
                         </tr>
                     </thead>
@@ -287,6 +296,15 @@
                             <td>
                                 {% if attempt.suspicious_reason %}
                                     <span class="reason-code">{{ attempt.suspicious_reason }}</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.verification_method == 'nafath' %}
+                                    <span class="badge badge-nafath">{% if is_rtl %}نفاذ{% else %}Nafath{% endif %}</span>
+                                {% elif attempt.verification_method == 'otp' %}
+                                    <span class="badge badge-otp">OTP</span>
                                 {% else %}
                                     <span style="color: #9ca3af;">-</span>
                                 {% endif %}

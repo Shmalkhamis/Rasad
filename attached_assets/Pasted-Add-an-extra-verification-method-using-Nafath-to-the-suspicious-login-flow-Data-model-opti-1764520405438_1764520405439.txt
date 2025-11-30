@@ -1,0 +1,109 @@
+Add an extra verification method using نفاذ (Nafath) to the suspicious login flow.
+
+Data model (optional but recommended)
+In login_attempts, add a field:
+
+verification_method (string: "otp", "nafath", or null)
+
+Verification page: new button
+On the verification screen (where we currently show “Is this you?” and OTP option):
+
+Keep existing buttons:
+
+“Yes, this is me” → OTP flow (verification_method = "otp")
+
+“No, block this login” → block flow
+
+Add a third option button:
+
+Label (Arabic + English):
+"التحقق عبر نفاذ"
+"Verify via Nafath"
+
+When clicked:
+
+Set verification_method = "nafath" for that login_attempt.
+
+Redirect to route: /nafath_start/<login_attempt_id>
+
+Nafath simulation flow (no real integration, just demo)
+
+Create these routes:
+
+a) GET /nafath_start/<login_attempt_id>
+
+Show a page that simulates Nafath verification.
+
+Content example:
+
+Title: "التحقق عبر نفاذ | Nafath Verification"
+
+Text: “We have sent a request to your Nafath app. Please approve the login request.”
+
+Two buttons:
+
+“Simulate Nafath approval” → POST /nafath_confirm/<login_attempt_id>
+
+“Simulate Nafath rejection” → POST /nafath_reject/<login_attempt_id>
+
+b) POST /nafath_confirm/<login_attempt_id>
+
+Treat this as a successful verification (similar to correct OTP):
+
+Mark login_attempt as:
+
+is_blocked = False
+
+otp_verified = True (or create a generic verified flag if you prefer)
+
+verification_method = "nafath"
+
+Update user.last_device_id and user.last_location with this attempt’s values.
+
+Redirect to the normal “Login approved – you are now logged in” / success page.
+
+c) POST /nafath_reject/<login_attempt_id>
+
+Treat this as user denying the login in Nafath:
+
+Mark login_attempt.is_blocked = True
+
+Keep verification_method = "nafath"
+
+Show a page:
+
+“تم رفض طلب الدخول عبر نفاذ. إذا لم تكن أنت، يرجى تغيير كلمة المرور.”
+
+“Nafath login request has been rejected. If this wasn’t you, please change your password.”
+
+UI and language
+
+Make sure the new نفاذ option respects the existing language toggle:
+
+If language = Arabic → show Arabic labels RTL.
+
+If language = English → show English labels LTR.
+
+Use the نفس design style already used (رصد / Rased, Absher-like green header, buttons, etc.).
+
+On the verification page, show a short description under the Nafath button:
+
+“التحقق الحكومي الموحد (نفاذ)”
+
+“Unified government access (Nafath) – simulated for demo.”
+
+Risk engine integration
+
+When a login uses Nafath and is confirmed:
+
+Keep the previously calculated risk_score and ai_recommendation.
+
+Optionally add a note on the logs page:
+
+New column or text: “Verified via Nafath”.
+
+On /dashboard/logs, display verification_method for each suspicious login:
+
+otp / nafath / none
+
+Make sure all new routes and templates plug into the existing Flask app and follow the current رصد / Rased branding and styling.

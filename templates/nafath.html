@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rased - التحقق عبر نفاذ | Nafath Verification</title>
+    <style>
+        :root {
+            --rased-green: #0C9C57;
+            --rased-green-dark: #0A8A4C;
+            --nafath-blue: #1e3a5f;
+            --nafath-blue-light: #2d5a87;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
+        }
+        .header {
+            background: var(--rased-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--rased-green);
+            font-size: 14px;
+        }
+        .main-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
+        }
+        .nafath-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+        .nafath-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--nafath-blue) 0%, var(--nafath-blue-light) 100%);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 24px;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+        }
+        h1 {
+            color: var(--nafath-blue);
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid var(--nafath-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 24px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .message {
+            color: var(--text-dark);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .user-info {
+            background: #e8f4fd;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border: 1px solid #b3d7f5;
+        }
+        .user-info p {
+            color: var(--nafath-blue);
+            font-size: 14px;
+            margin: 0;
+        }
+        .user-info strong {
+            font-size: 16px;
+        }
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-approve {
+            background: var(--rased-green);
+            color: white;
+        }
+        .btn-approve:hover {
+            background: var(--rased-green-dark);
+        }
+        .btn-reject {
+            background: #DC2626;
+            color: white;
+        }
+        .btn-reject:hover {
+            background: #B91C1C;
+        }
+        .demo-note {
+            margin-top: 24px;
+            padding: 12px;
+            background: #FEF3C7;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #92400E;
+            border: 1px solid #FCD34D;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--nafath-blue);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">R</div>
+            <span>Rased</span>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="nafath-card">
+            <div class="nafath-logo">نفاذ</div>
+            <h1>{% if is_rtl %}التحقق عبر نفاذ{% else %}Nafath Verification{% endif %}</h1>
+            <p class="subtitle">{% if is_rtl %}التحقق الحكومي الموحد{% else %}Unified Government Access{% endif %}</p>
+            
+            <div class="loading-spinner"></div>
+            
+            <div class="message">
+                {% if is_rtl %}
+                تم إرسال طلب تحقق إلى تطبيق نفاذ الخاص بك.<br>
+                يرجى الموافقة على طلب الدخول من التطبيق.
+                {% else %}
+                A verification request has been sent to your Nafath app.<br>
+                Please approve the login request from the app.
+                {% endif %}
+            </div>
+            
+            <div class="user-info">
+                <p>{% if is_rtl %}طلب دخول للمستخدم:{% else %}Login request for user:{% endif %}</p>
+                <p><strong>{{ username }}</strong></p>
+            </div>
+            
+            <div class="button-group">
+                <form action="{{ url_for('nafath_confirm', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 140px;">
+                    <button type="submit" class="btn btn-approve" style="width: 100%;">
+                        {% if is_rtl %}محاكاة الموافقة{% else %}Simulate Approval{% endif %}
+                    </button>
+                </form>
+                
+                <form action="{{ url_for('nafath_reject', login_attempt_id=login_attempt.id) }}" method="POST" style="flex: 1; min-width: 140px;">
+                    <button type="submit" class="btn btn-reject" style="width: 100%;">
+                        {% if is_rtl %}محاكاة الرفض{% else %}Simulate Rejection{% endif %}
+                    </button>
+                </form>
+            </div>
+            
+            <div class="demo-note">
+                {% if is_rtl %}
+                &#9888; هذه محاكاة للعرض التوضيحي فقط. في التطبيق الحقيقي، سيتم إرسال الطلب إلى تطبيق نفاذ على جهازك المحمول.
+                {% else %}
+                &#9888; This is a demo simulation only. In a real application, the request would be sent to the Nafath app on your mobile device.
+                {% endif %}
+            </div>
+            
+            <a href="{{ url_for('verify', login_attempt_id=login_attempt.id) }}" class="back-link">
+                {% if is_rtl %}&#8592; العودة لخيارات التحقق{% else %}&#8594; Back to verification options{% endif %}
+            </a>
+        </div>
+    </main>
+</body>
+</html>

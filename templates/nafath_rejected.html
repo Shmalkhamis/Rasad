@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rased - تم رفض الطلب | Request Rejected</title>
+    <style>
+        :root {
+            --rased-green: #0C9C57;
+            --nafath-blue: #1e3a5f;
+            --danger-red: #DC2626;
+            --danger-bg: #FEE2E2;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Arial', 'Noto Sans Arabic', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
+        }
+        .header {
+            background: var(--rased-green);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--rased-green);
+            font-size: 14px;
+        }
+        .main-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 68px);
+            padding: 40px 20px;
+        }
+        .rejected-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+        .rejected-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--danger-bg);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 24px;
+            font-size: 40px;
+        }
+        h1 {
+            color: var(--danger-red);
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+        .message {
+            color: var(--text-dark);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: var(--danger-bg);
+            border-radius: 12px;
+            border: 1px solid #FECACA;
+        }
+        .warning-box {
+            background: #FEF3C7;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border: 1px solid #FCD34D;
+        }
+        .warning-box p {
+            color: #92400E;
+            font-size: 14px;
+            margin: 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--rased-green);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0A8A4C;
+        }
+        .nafath-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--nafath-blue) 0%, #2d5a87 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="header-logo">R</div>
+            <span>Rased</span>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="rejected-card">
+            <div class="rejected-icon">&#10060;</div>
+            
+            <div class="nafath-badge">
+                <span>نفاذ</span>
+                <span>{% if is_rtl %}تم الرفض{% else %}Rejected{% endif %}</span>
+            </div>
+            
+            <h1>{% if is_rtl %}تم رفض طلب الدخول{% else %}Login Request Rejected{% endif %}</h1>
+            
+            <div class="message">
+                {% if is_rtl %}
+                تم رفض طلب الدخول عبر نفاذ.<br>
+                إذا لم تكن أنت من رفض هذا الطلب، يرجى تغيير كلمة المرور فوراً.
+                {% else %}
+                The Nafath login request has been rejected.<br>
+                If you did not reject this request, please change your password immediately.
+                {% endif %}
+            </div>
+            
+            <div class="warning-box">
+                <p>
+                    {% if is_rtl %}
+                    &#9888; لحماية حسابك، ننصح بمراجعة سجل محاولات الدخول والتأكد من عدم وجود نشاط مشبوه.
+                    {% else %}
+                    &#9888; To protect your account, we recommend reviewing your login history and ensuring there is no suspicious activity.
+                    {% endif %}
+                </p>
+            </div>
+            
+            <a href="{{ url_for('login') }}" class="btn btn-primary">
+                {% if is_rtl %}العودة لتسجيل الدخول{% else %}Back to Login{% endif %}
+            </a>
+        </div>
+    </main>
+</body>
+</html>
