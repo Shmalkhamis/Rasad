@@ -106,6 +106,41 @@ Since location is based on IP address, this triggers when:
 - New device + New location = Risk Score 80 (BLOCK recommendation)
 - New device + Multiple failed = Risk Score 60 (REVIEW recommendation)
 
+## Suspicious Activity Dashboard
+
+The system includes a comprehensive analytics dashboard at `/dashboard/suspicious`:
+
+### Summary Cards
+- **Suspicious Attempts** - Total count of flagged logins
+- **Blocked by Rased** - Logins blocked by user/system
+- **Verified Activity** - Successfully verified logins (OTP or Nafath)
+- **High-Risk Attempts** - Logins with risk score >= 70
+
+### Statistics
+- Average Risk Score across all suspicious attempts
+- Average Anomaly Score
+- Most Common Suspicious Reason
+
+### Charts (Chart.js)
+- **Bar Chart**: Suspicious Reasons distribution (NEW_DEVICE, NEW_LOCATION, etc.)
+- **Pie Chart**: AI Recommendations breakdown (ALLOW/REVIEW/BLOCK)
+- **Line Chart**: Timeline of suspicious attempts (24h hourly or 7d daily view)
+
+### Filters
+- Date range (from/to)
+- Username search
+- Risk level (Low <40, Medium 40-69, High >=70)
+- Verification method (OTP/Nafath)
+
+### Data Table
+Shows all suspicious login attempts with:
+- ID, Username, Timestamp
+- Device ID, Location
+- Risk Score, Anomaly Score
+- AI Recommendation
+- Verification Method (OTP/Nafath)
+- Status (Blocked/Verified/Pending)
+
 ## Project Structure
 
 ```
@@ -118,7 +153,8 @@ Since location is based on IP address, this triggers when:
 │   ├── success.html        # Normal login success
 │   ├── login_approved.html # OTP-verified login success
 │   ├── blocked.html        # Blocked login message
-│   └── logs.html           # Admin dashboard with AI columns
+│   ├── logs.html           # Admin dashboard with AI columns
+│   └── suspicious_dashboard.html # Threat analytics dashboard
 └── threat_detection.db     # SQLite database (auto-created)
 ```
 
@@ -140,6 +176,7 @@ Since location is based on IP address, this triggers when:
 | `/login_approved` | GET | OTP-verified success page |
 | `/blocked` | GET | Blocked login page |
 | `/dashboard/logs` | GET | View last 20 login attempts with AI scores |
+| `/dashboard/suspicious` | GET | Threat analytics dashboard with charts and filters |
 | `/logout` | GET | Clear session and logout |
 
 ## Database Tables
@@ -166,6 +203,18 @@ The interface follows the Absher government portal style:
 - **AI Panel**: Dark gradient panel with risk score visualization and recommendation badges
 
 ## Recent Changes
+
+- 2025-11-30: Added Suspicious Activity Dashboard
+  - New /dashboard/suspicious route with comprehensive threat analytics
+  - Summary cards: Suspicious Attempts, Blocked by Rased, Verified Activity, High-Risk Attempts
+  - Statistics row: Average Risk Score, Average Anomaly Score, Most Common Reason
+  - Charts using Chart.js: Bar chart (suspicious reasons), Pie chart (AI recommendations), Line chart (timeline)
+  - Filters: date range, username, risk level, verification method
+  - Data table with all suspicious login attempts (sortable, responsive)
+  - Timeline toggle: Last 24 hours (hourly) or Last 7 days (daily)
+  - Navigation links added to login and logs pages
+  - Full RTL/LTR bilingual support (Arabic/English)
+  - Responsive design with mobile-friendly layout
 
 - 2025-11-30: Added Anomaly Detection Engine
   - New detect_anomalies() function analyzes behavioral patterns
