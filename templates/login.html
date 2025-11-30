@@ -27,11 +27,43 @@
         }
         .header {
             background: var(--rased-green);
-            padding: 16px 24px;
+            padding: 0 24px;
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            min-width: 80px;
+        }
+        .header-center {
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+        }
+        .header-center a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .header-center a:hover {
+            background: rgba(255,255,255,0.15);
+            text-decoration: none;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            min-width: 80px;
+            justify-content: flex-end;
         }
         .header-title {
             color: white;
@@ -66,6 +98,15 @@
         }
         .lang-toggle:hover {
             background: rgba(255,255,255,0.3);
+        }
+        @media (max-width: 600px) {
+            .header-center {
+                gap: 12px;
+            }
+            .header-center a {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
         }
         .main-content {
             display: flex;
@@ -167,26 +208,25 @@
             margin: 0;
             text-align: {{ 'right' if is_rtl else 'left' }};
         }
-        .nav-link {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: var(--rased-green);
-            text-decoration: none;
-            font-size: 14px;
-        }
-        .nav-link:hover {
-            text-decoration: underline;
-        }
     </style>
 </head>
 <body>
     <header class="header">
-        <div class="header-title">
-            <div class="header-logo">R</div>
-            <span>Rased</span>
+        <div class="header-left">
+            <a href="{{ url_for('toggle_language') }}" class="lang-toggle">{% if is_rtl %}EN{% else %}ع{% endif %}</a>
         </div>
-        <a href="{{ url_for('toggle_language') }}" class="lang-toggle">{% if is_rtl %}EN{% else %}ع{% endif %}</a>
+        
+        <nav class="header-center">
+            <a href="{{ url_for('dashboard_logs') }}">{% if is_rtl %}سجل محاولات الدخول{% else %}Login Attempts Log{% endif %}</a>
+            <a href="{{ url_for('dashboard_suspicious') }}">{% if is_rtl %}لوحة التهديدات{% else %}Threat Dashboard{% endif %}</a>
+        </nav>
+        
+        <div class="header-right">
+            <div class="header-title">
+                <div class="header-logo">R</div>
+                <span>Rased</span>
+            </div>
+        </div>
     </header>
     
     <main class="main-content">
@@ -224,9 +264,6 @@
             <div class="security-note">
                 <p>{% if is_rtl %}يتم التحقق من هوية الجهاز والموقع تلقائياً لحماية حسابك{% else %}Your device ID and location are automatically captured to detect suspicious login attempts.{% endif %}</p>
             </div>
-            
-            <a href="{{ url_for('dashboard_logs') }}" class="nav-link">{% if is_rtl %}عرض سجل محاولات الدخول{% else %}View Login Attempts Log{% endif %}</a>
-            <a href="{{ url_for('dashboard_suspicious') }}" class="nav-link">{% if is_rtl %}لوحة التهديدات{% else %}Threat Dashboard{% endif %}</a>
         </div>
     </main>
 </body>
