@@ -99,6 +99,8 @@ class LoginAttempt(db.Model):
     - risk_score: AI risk score (0-100)
     - ai_recommendation: AI recommendation (ALLOW, REVIEW, BLOCK)
     - verification_method: "otp", "nafath", or null (for non-suspicious logins)
+    - anomaly_score: Anomaly detection score (0-100)
+    - anomaly_reasons: Comma-separated list of detected anomalies
     """
     __tablename__ = 'login_attempts'
     
@@ -118,6 +120,8 @@ class LoginAttempt(db.Model):
     risk_score = db.Column(db.Integer, default=0)
     ai_recommendation = db.Column(db.String(20), default='ALLOW')
     verification_method = db.Column(db.String(20), nullable=True)
+    anomaly_score = db.Column(db.Integer, default=0)
+    anomaly_reasons = db.Column(db.String(500), nullable=True)
 
 
 # ============================================================
@@ -201,7 +205,8 @@ def get_suspicious_reason_text(reason):
     reasons = {
         'NEW_DEVICE': 'We detected a login from a new device.',
         'NEW_LOCATION': 'We detected a login from a new location.',
-        'MULTIPLE_FAILED_ATTEMPTS': 'We detected multiple failed login attempts on your account.'
+        'MULTIPLE_FAILED_ATTEMPTS': 'We detected multiple failed login attempts on your account.',
+        'ANOMALY_DETECTED': 'Anomaly detection identified unusual behavior patterns in this login.'
     }
     return reasons.get(reason, 'We detected unusual activity.')
 
@@ -241,6 +246,66 @@ def get_ai_recommendation(risk_score):
         return 'REVIEW'
     else:
         return 'ALLOW'
+
+
+def detect_anomalies(user, current_time, device_id, location, failed_attempts):
+    """
+    ANOMALY DETECTION ENGINE
+    
+    Analyzes login behavior patterns to detect anomalies.
+    Returns an anomaly score (0-100) and list of detected anomalies.
+    
+    Scoring:
+    - Unusual login time (outside 8am-10pm): +30 points
+    - New unusual location: +40 points
+    - Unusual device: +30 points
+    - High failed login frequency (3+): +20 points
+    
+    If anomaly_score >= 50, the login should be flagged for verification.
+    """
+    score = 0
+    reasons = []
+    
+    hour = current_time.hour
+    if hour < 8 or hour > 22:
+        score += 30
+        reasons.append("Unusual login time")
+    
+    if user.last_location and location != user.last_location:
+        score += 40
+        reasons.append("New unusual location")
+    
+    if user.last_device_id and device_id != user.last_device_id:
+        score += 30
+        reasons.append("Unusual device")
+    
+    if failed_attempts >= 3:
+        score += 20
+        reasons.append("High failed login frequency")
+    
+    return min(score, 100), ", ".join(reasons)
+
+
+def get_anomaly_reasons_localized(anomaly_reasons, is_rtl):
+    """
+    Get localized anomaly reason text for display.
+    """
+    if not anomaly_reasons:
+        return ""
+    
+    translations = {
+        'Unusual login time': 'وقت دخول غير معتاد' if is_rtl else 'Unusual login time',
+        'New unusual location': 'موقع جديد غير معتاد' if is_rtl else 'New unusual location',
+        'Unusual device': 'جهاز غير معتاد' if is_rtl else 'Unusual device',
+        'High failed login frequency': 'محاولات فاشلة متكررة' if is_rtl else 'High failed login frequency'
+    }
+    
+    reasons = anomaly_reasons.split(", ")
+    localized = []
+    for reason in reasons:
+        localized.append(translations.get(reason, reason))
+    
+    return ", ".join(localized)
 
 
 def get_ai_risk_description(risk_score, is_new_device, is_new_location, multiple_failed_attempts):
@@ -347,9 +412,26 @@ def login():
     risk_score = calculate_risk_score(is_new_device, is_new_location, multiple_failed)
     ai_recommendation = get_ai_recommendation(risk_score)
     
+    # ANOMALY DETECTION ENGINE: Analyze behavior patterns
+    ten_minutes_ago = datetime.utcnow() - timedelta(minutes=10)
+    failed_count = LoginAttempt.query.filter(
+        LoginAttempt.username_attempted == username,
+        LoginAttempt.result == 'failed',
+        LoginAttempt.timestamp >= ten_minutes_ago
+    ).count()
+    
+    anomaly_score, anomaly_reasons = detect_anomalies(
+        user, datetime.utcnow(), device_id, location, failed_count
+    )
+    
     # Determine if verification is needed
     is_suspicious = len(suspicious_reasons) > 0
-    needs_verification = is_suspicious or ai_recommendation in ['REVIEW', 'BLOCK']
+    anomaly_triggered = anomaly_score >= 50
+    needs_verification = is_suspicious or ai_recommendation in ['REVIEW', 'BLOCK'] or anomaly_triggered
+    
+    if anomaly_triggered and not is_suspicious:
+        is_suspicious = True
+        suspicious_reasons.append('ANOMALY_DETECTED')
     
     if needs_verification:
         otp_code = generate_otp()
@@ -364,7 +446,9 @@ def login():
             suspicious_reason=suspicious_reasons[0] if suspicious_reasons else None,
             otp_code=otp_code,
             risk_score=risk_score,
-            ai_recommendation=ai_recommendation
+            ai_recommendation=ai_recommendation,
+            anomaly_score=anomaly_score,
+            anomaly_reasons=anomaly_reasons if anomaly_reasons else None
         )
         db.session.add(login_attempt)
         db.session.commit()
@@ -383,7 +467,9 @@ def login():
         result='success',
         is_suspicious=False,
         risk_score=risk_score,
-        ai_recommendation=ai_recommendation
+        ai_recommendation=ai_recommendation,
+        anomaly_score=anomaly_score,
+        anomaly_reasons=anomaly_reasons if anomaly_reasons else None
     )
     db.session.add(login_attempt)
     

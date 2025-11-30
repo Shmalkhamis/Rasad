@@ -259,6 +259,87 @@
             color: var(--text-gray);
             font-size: 14px;
         }
+        .anomaly-panel {
+            background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .anomaly-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .anomaly-header span {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .anomaly-alert {
+            background: rgba(255,255,255,0.15);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .anomaly-score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .anomaly-score-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .anomaly-score-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .anomaly-score-value.low { color: #86efac; }
+        .anomaly-score-value.medium { color: #fcd34d; }
+        .anomaly-score-value.high { color: #fca5a5; }
+        .anomaly-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .anomaly-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .anomaly-bar-fill.low { background: #22c55e; }
+        .anomaly-bar-fill.medium { background: #f59e0b; }
+        .anomaly-bar-fill.high { background: #ef4444; }
+        .anomaly-reasons {
+            text-align: {{ 'right' if is_rtl else 'left' }};
+        }
+        .anomaly-reasons-label {
+            font-size: 12px;
+            opacity: 0.8;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .anomaly-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .anomaly-tag {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 11px;
+        }
     </style>
 </head>
 <body>
@@ -300,6 +381,54 @@
                 
                 <p class="ai-subtitle">{% if is_rtl %}هذا القرار مدعوم بتحليل الذكاء الاصطناعي من رصد{% else %}This decision is supported by Rased AI risk analysis{% endif %}</p>
             </div>
+            
+            {% if login_attempt.anomaly_score > 0 %}
+            <div class="anomaly-panel">
+                <div class="anomaly-header">
+                    <span>&#128270; {% if is_rtl %}كشف الشذوذ{% else %}Anomaly Detection{% endif %}</span>
+                </div>
+                
+                <div class="anomaly-alert">
+                    {% if is_rtl %}
+                    رصد اكتشف سلوك غير طبيعي في هذا الدخول.
+                    {% else %}
+                    Rased detected abnormal behavior in this login.
+                    {% endif %}
+                </div>
+                
+                <div class="anomaly-score-row">
+                    <span class="anomaly-score-label">{% if is_rtl %}درجة الشذوذ{% else %}Anomaly Score{% endif %}</span>
+                    <span class="anomaly-score-value {% if login_attempt.anomaly_score >= 70 %}high{% elif login_attempt.anomaly_score >= 50 %}medium{% else %}low{% endif %}">{{ login_attempt.anomaly_score }}%</span>
+                </div>
+                
+                <div class="anomaly-bar">
+                    <div class="anomaly-bar-fill {% if login_attempt.anomaly_score >= 70 %}high{% elif login_attempt.anomaly_score >= 50 %}medium{% else %}low{% endif %}" style="width: {{ login_attempt.anomaly_score }}%;"></div>
+                </div>
+                
+                {% if login_attempt.anomaly_reasons %}
+                <div class="anomaly-reasons">
+                    <span class="anomaly-reasons-label">{% if is_rtl %}الأسباب المكتشفة:{% else %}Detected Anomalies:{% endif %}</span>
+                    <div class="anomaly-tags">
+                        {% for reason in login_attempt.anomaly_reasons.split(', ') %}
+                        <span class="anomaly-tag">
+                            {% if reason == 'Unusual login time' %}
+                                {% if is_rtl %}وقت دخول غير معتاد{% else %}{{ reason }}{% endif %}
+                            {% elif reason == 'New unusual location' %}
+                                {% if is_rtl %}موقع جديد غير معتاد{% else %}{{ reason }}{% endif %}
+                            {% elif reason == 'Unusual device' %}
+                                {% if is_rtl %}جهاز غير معتاد{% else %}{{ reason }}{% endif %}
+                            {% elif reason == 'High failed login frequency' %}
+                                {% if is_rtl %}محاولات فاشلة متكررة{% else %}{{ reason }}{% endif %}
+                            {% else %}
+                                {{ reason }}
+                            {% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
             
             <div class="reason-text">
                 {{ reason_text }}

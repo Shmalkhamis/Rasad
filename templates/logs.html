@@ -239,6 +239,37 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 8px rgba(245, 158, 11, 0.4);
         }
+        .anomaly-score {
+            font-weight: 600;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .anomaly-score.low { color: #22c55e; }
+        .anomaly-score.medium { color: #f59e0b; }
+        .anomaly-score.high { color: #ef4444; }
+        .anomaly-bar {
+            width: 50px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .anomaly-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+        .anomaly-bar-fill.low { background: #22c55e; }
+        .anomaly-bar-fill.medium { background: #f59e0b; }
+        .anomaly-bar-fill.high { background: #ef4444; }
+        .anomaly-reasons-text {
+            font-size: 11px;
+            color: #7c2d12;
+            background: #fed7aa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: help;
+        }
     </style>
 </head>
 <body>
@@ -271,6 +302,8 @@
                             <th>{% if is_rtl %}درجة الخطورة{% else %}Risk Score{% endif %}</th>
                             <th>{% if is_rtl %}توصية AI{% else %}AI Rec.{% endif %}</th>
                             <th>{% if is_rtl %}السبب{% else %}Reason{% endif %}</th>
+                            <th>{% if is_rtl %}الشذوذ{% else %}Anomaly{% endif %}</th>
+                            <th>{% if is_rtl %}أسباب الشذوذ{% else %}Anomaly Reasons{% endif %}</th>
                             <th>{% if is_rtl %}طريقة التحقق{% else %}Method{% endif %}</th>
                             <th>{% if is_rtl %}تم التحقق{% else %}Verified{% endif %}</th>
                             <th>{% if is_rtl %}محظور{% else %}Blocked{% endif %}</th>
@@ -317,6 +350,25 @@
                             <td>
                                 {% if attempt.suspicious_reason %}
                                     <span class="reason-code">{{ attempt.suspicious_reason }}</span>
+                                {% else %}
+                                    <span style="color: #9ca3af;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set ascore = attempt.anomaly_score or 0 %}
+                                {% if ascore > 0 %}
+                                    {% set anomaly_class = 'high' if ascore >= 70 else ('medium' if ascore >= 50 else 'low') %}
+                                    <span class="anomaly-score {{ anomaly_class }}">{{ ascore }}</span>
+                                    <div class="anomaly-bar">
+                                        <div class="anomaly-bar-fill {{ anomaly_class }}" style="width: {{ ascore }}%;"></div>
+                                    </div>
+                                {% else %}
+                                    <span style="color: #9ca3af;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if attempt.anomaly_reasons %}
+                                    <span class="anomaly-reasons-text" title="{{ attempt.anomaly_reasons }}">{{ attempt.anomaly_reasons[:20] }}{% if attempt.anomaly_reasons|length > 20 %}...{% endif %}</span>
                                 {% else %}
                                     <span style="color: #9ca3af;">-</span>
                                 {% endif %}

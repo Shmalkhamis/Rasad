@@ -54,6 +54,30 @@ The system includes a simulated AI risk engine that calculates a risk score and 
 - **Logs Dashboard**: Shows Risk Score column with color-coded bars and AI Recommendation badges
 - **Bilingual Support**: All AI-related text available in Arabic and English
 
+## Anomaly Detection Engine
+
+In addition to the AI Risk Engine, the system features a behavioral anomaly detection engine that identifies unusual patterns:
+
+### Anomaly Score Calculation
+| Factor | Points | Description |
+|--------|--------|-------------|
+| Unusual Login Time | +30 | Login outside normal hours (8AM-10PM) |
+| New/Changed Location | +40 | Login from a different IP than baseline |
+| Unusual Device | +30 | Login from an unrecognized device |
+| High Failed Frequency | +20 | 2+ failed attempts in last 10 minutes |
+
+### Anomaly Thresholds
+| Anomaly Score | Status | Action |
+|---------------|--------|--------|
+| 0-49 | Normal | No additional verification |
+| 50-69 | Medium Risk | Triggers verification flow |
+| 70-100 | High Risk | Triggers verification flow |
+
+### UI Features
+- **Verification Page**: Displays anomaly panel (orange gradient) with score, bar, and detected reasons
+- **Logs Dashboard**: Shows Anomaly Score and Anomaly Reasons columns with color coding
+- **Bilingual Support**: All anomaly text available in Arabic and English
+
 ## Automatic Security Detection
 
 The system automatically captures:
@@ -129,6 +153,7 @@ Since location is based on IP address, this triggers when:
 - `otp_code`, `otp_verified`, `username_attempted`
 - `risk_score` (0-100), `ai_recommendation` (ALLOW/REVIEW/BLOCK)
 - `verification_method` (otp/nafath/null)
+- `anomaly_score` (0-100), `anomaly_reasons` (comma-separated list)
 
 ## UI Design
 
@@ -141,6 +166,16 @@ The interface follows the Absher government portal style:
 - **AI Panel**: Dark gradient panel with risk score visualization and recommendation badges
 
 ## Recent Changes
+
+- 2025-11-30: Added Anomaly Detection Engine
+  - New detect_anomalies() function analyzes behavioral patterns
+  - Checks: unusual login time (outside 8am-10pm), location changes, device changes, failed attempt frequency
+  - Anomaly score (0-100) with scoring: time +30, location +40, device +30, failed attempts +20
+  - Triggers verification when anomaly_score >= 50
+  - Verification page shows dedicated orange-gradient anomaly panel with score bar and detected reasons
+  - Logs dashboard shows Anomaly Score and Anomaly Reasons columns with color coding
+  - New database fields: anomaly_score, anomaly_reasons
+  - Full bilingual support for all anomaly text (Arabic/English)
 
 - 2025-11-30: Added External Security Alert Notification
   - New /external_alert/<id> route for push notification-style alerts
