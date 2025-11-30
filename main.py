@@ -434,7 +434,7 @@ def login():
         suspicious_reasons.append('ANOMALY_DETECTED')
     
     if needs_verification:
-        otp_code = generate_otp()
+        otp_code = "123456"  # Fixed demo OTP code
         login_attempt = LoginAttempt(
             user_id=user.id,
             username_attempted=username,
@@ -569,7 +569,8 @@ def verify_otp_page(login_attempt_id):
     if request.method == 'GET':
         return render_template('verify_otp.html',
                              login_attempt=login_attempt,
-                             phone=user.phone if user else 'Unknown')
+                             phone=user.phone if user else 'Unknown',
+                             otp_code=login_attempt.otp_code)
     
     entered_otp = request.form.get('otp', '').strip()
     
@@ -592,7 +593,8 @@ def verify_otp_page(login_attempt_id):
     flash('Incorrect OTP. Please try again.', 'error')
     return render_template('verify_otp.html',
                          login_attempt=login_attempt,
-                         phone=user.phone if user else 'Unknown')
+                         phone=user.phone if user else 'Unknown',
+                         otp_code=login_attempt.otp_code)
 
 
 @app.route('/block_login/<int:login_attempt_id>', methods=['POST'])
